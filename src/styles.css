@@ -27,10 +27,10 @@
     --print: #ddd8ce;
     --accent: #cf7a6c;
     --grain: url('/grain-dark.png');
-    --foot-bg: #0e0d0c;
+    --foot-bg: #23211e;
     --foot-fg: #e9e6df;
-    --foot-muted: #8f8a82;
-    --foot-rule: #2a2825;
+    --foot-muted: #a39e95;
+    --foot-rule: #3a3733;
     --foot-hover: #e6b3a8;
   }
 }
