@@ -116,8 +116,8 @@ a:hover {
   color: var(--print);
   -webkit-mask-image: url('/ink-mask.png');
   mask-image: url('/ink-mask.png');
-  -webkit-mask-size: 128px 128px;
-  mask-size: 128px 128px;
+  -webkit-mask-size: 192px 192px;
+  mask-size: 192px 192px;
 }
 
 .bounce {
