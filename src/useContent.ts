@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import {
   experience as fallbackExperience,
+  tools as fallbackTools,
+  type ToolGroup,
   workGroups as fallbackGroups,
   type ExperienceItem,
   type WorkGroup,
 } from './data'
 
-type Content = { groups: WorkGroup[]; experience: ExperienceItem[] }
+type Content = { groups: WorkGroup[]; experience: ExperienceItem[]; tools: ToolGroup[] }
 
 const month = (d: Date) => d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }).toLowerCase()
 
@@ -26,15 +28,17 @@ function range(start: string | null, end: string | null, yearsOnly = false): str
 const lower = (v: string | null | undefined) => (v ?? '').toLowerCase().replace(/ pvt\. ltd\.?$/, '')
 
 async function load(): Promise<Content | null> {
-  const [groups, items, exp, edu] = await Promise.all([
+  const [groups, items, exp, edu, tg] = await Promise.all([
     supabase.from('work_groups').select('id,label,note').order('sort_order'),
     supabase.from('work_items').select('group_id,title,description,stack,link').order('sort_order'),
     supabase.from('experience').select('position,company_name,join_date,end_date').order('join_date', { ascending: false }),
     supabase.from('education').select('degree,college,university,join_date,end_date').order('join_date', { ascending: false }),
+    supabase.from('tool_groups').select('label,items').order('sort_order'),
   ])
   if (groups.error || items.error || !groups.data?.length) return null
 
   return {
+    tools: tg.data ?? [],
     groups: groups.data.map((g) => ({
       id: g.id,
       label: g.label,
@@ -59,13 +63,18 @@ async function load(): Promise<Content | null> {
 }
 
 export function useContent(): Content {
-  const [content, setContent] = useState<Content>({ groups: fallbackGroups, experience: fallbackExperience })
+  const [content, setContent] = useState<Content>({ groups: fallbackGroups, experience: fallbackExperience, tools: fallbackTools })
 
   useEffect(() => {
     let alive = true
     load()
       .then((c) => {
-        if (alive && c) setContent((prev) => ({ groups: c.groups, experience: c.experience.length ? c.experience : prev.experience }))
+        if (alive && c)
+          setContent((prev) => ({
+            groups: c.groups,
+            experience: c.experience.length ? c.experience : prev.experience,
+            tools: c.tools.length ? c.tools : prev.tools,
+          }))
       })
       .catch(() => {
         /* keep bundled content */
