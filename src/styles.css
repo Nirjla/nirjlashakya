@@ -26,13 +26,13 @@
     --muted: #a29a8b;
     --rule: #34302a;
     --print: #e8e1d3;
-    --accent: #c9a227;
+    --accent: #c0675a;
     --grain: url('/grain-dark.png');
     --foot-bg: #e8e1d3;
     --foot-fg: #1b1916;
     --foot-muted: #5e574b;
     --foot-rule: #cfc6b4;
-    --foot-hover: #7a5d0f;
+    --foot-hover: #7b1e1e;
     --foot-grain: url('/grain-light.png');
   }
   .xerox {
