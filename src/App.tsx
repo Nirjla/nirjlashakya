@@ -20,7 +20,7 @@ function useKathmanduTime() {
   return time
 }
 
-/** SVG filters: page grain + photocopied ink for display type. */
+/** SVG filter: photocopied ink for display type. */
 function Filters() {
   return (
     <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
@@ -31,23 +31,34 @@ function Filters() {
         <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.6" result="m" />
         <feComposite in="d" in2="m" operator="in" />
       </filter>
-      <filter id="grain">
-        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} stitchTiles="stitch" />
-      </filter>
-      <filter id="grain-dark">
-        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves={2} seed={4} stitchTiles="stitch" />
-        <feColorMatrix type="saturate" values="0" />
-      </filter>
     </svg>
   )
 }
 
-function Grain({ dark = false }: { dark?: boolean }) {
-  return (
-    <svg aria-hidden="true" className={dark ? 'grain grain--dark' : 'grain'}>
-      <rect width="100%" height="100%" filter={dark ? 'url(#grain-dark)' : 'url(#grain)'} />
-    </svg>
-  )
+/** Fade elements in once when they first scroll into view. Never hides them again. */
+function useReveal(deps: unknown[]) {
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>('.reveal, .draw'))
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      els.forEach((el) => el.classList.add('is-in'))
+      return
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in')
+            io.unobserve(e.target)
+          }
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    )
+    els.forEach((el) => io.observe(el))
+    document.documentElement.classList.add('js-reveal')
+    return () => io.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps)
 }
 
 const nameLetters = [
@@ -168,11 +179,11 @@ function Work({ workGroups }: { workGroups: WorkGroup[] }) {
                 >
                   <span className="row__title">{item.title}</span>
                   <span className="row__stack">{item.stack}</span>
-                  <span className="row__sign" aria-hidden="true">
-                    {isOpen ? '−' : '+'}
+                  <span className="row__sign" aria-hidden="true" style={{ transform: isOpen ? 'rotate(45deg)' : 'none' }}>
+                    +
                   </span>
                 </button>
-                {isOpen && (
+                <div className="row__panel" data-open={isOpen} inert={!isOpen}>
                   <p id={descId} className="row__desc">
                     {item.desc}
                     {item.link && (
@@ -184,7 +195,7 @@ function Work({ workGroups }: { workGroups: WorkGroup[] }) {
                       </>
                     )}
                   </p>
-                )}
+                </div>
               </li>
             )
           })}
@@ -218,7 +229,6 @@ function Experience({ experience }: { experience: ExperienceItem[] }) {
 function Contact() {
   return (
     <footer id="contact" className="contact">
-      <Grain dark />
       <div className="wrap contact__inner">
         <p className="label reveal contact__label">contact</p>
         <a href={`mailto:${email}`} className="contact__email draw">
@@ -235,7 +245,7 @@ function Contact() {
           )}
         </p>
         <div className="contact__foot">
-          <span>© {new Date().getFullYear()} nirjala shakya · made in kathmandu</span>
+          <span>© {new Date().getFullYear()} nirjala shakya</span>
         </div>
       </div>
     </footer>
@@ -244,10 +254,10 @@ function Contact() {
 
 export default function App() {
   const { groups, experience } = useContent()
+  useReveal([groups, experience])
   return (
     <div className="page">
       <Filters />
-      <Grain />
       <Hero />
       <main>
         {groups.length > 0 && <Work workGroups={groups} />}

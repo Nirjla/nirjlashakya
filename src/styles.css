@@ -6,8 +6,33 @@
   --rule: #cfccc4;
   --print: #2e2c29;
   --accent: #7b1e1e;
+  --grain: url('/grain-light.png');
+  --foot-bg: #1a1a18;
+  --foot-fg: #edebe6;
+  --foot-muted: #a8a59d;
+  --foot-rule: #3a3a36;
+  --foot-hover: #d9b8b0;
+  color-scheme: light dark;
   --sans: 'Bricolage Grotesque', system-ui, sans-serif;
   --serif: 'Libre Caslon Text', Georgia, serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171614;
+    --ink: #e9e6df;
+    --ink-soft: #bdb8ae;
+    --muted: #96918a;
+    --rule: #34322e;
+    --print: #ddd8ce;
+    --accent: #cf7a6c;
+    --grain: url('/grain-dark.png');
+    --foot-bg: #23211e;
+    --foot-fg: #e9e6df;
+    --foot-muted: #a39e95;
+    --foot-rule: #3a3733;
+    --foot-hover: #e6b3a8;
+  }
 }
 
 *,
@@ -22,7 +47,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--paper) var(--grain) repeat;
   color: var(--ink);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
@@ -74,23 +99,6 @@ a:hover {
 }
 
 /* ---------- texture ---------- */
-
-.grain {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 3;
-  opacity: 0.09;
-  mix-blend-mode: multiply;
-}
-
-.grain--dark {
-  z-index: 0;
-  opacity: 0.16;
-  mix-blend-mode: screen;
-}
 
 .xerox {
   font-family: var(--serif);
@@ -273,19 +281,41 @@ a:hover {
 }
 
 .row__sign {
+  display: inline-block;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   width: 24px;
   text-align: right;
   font-size: 26px;
   color: var(--accent);
 }
 
+.row__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.25s ease;
+}
+
+.row__panel[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
 .row__desc {
+  min-height: 0;
+  overflow: hidden;
   max-width: 640px;
-  padding-bottom: 26px;
   font-size: 18px;
   line-height: 1.5;
   color: var(--ink-soft);
-  animation: up 0.3s ease both;
+}
+
+.row__desc::after {
+  content: '';
+  display: block;
+  height: 26px;
 }
 
 /* ---------- experience ---------- */
@@ -363,8 +393,8 @@ a:hover {
   z-index: 4;
   overflow: hidden;
   padding: 140px 0 48px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--foot-bg) url('/grain-dark.png') repeat;
+  color: var(--foot-fg);
 }
 
 .contact__inner {
@@ -373,15 +403,15 @@ a:hover {
 }
 
 .contact .label {
-  color: #a8a59d;
+  color: var(--foot-muted);
 }
 
 .contact a {
-  color: var(--paper);
+  color: var(--foot-fg);
 }
 
 .contact a:hover {
-  color: #d9b8b0;
+  color: var(--foot-hover);
 }
 
 .contact__email {
@@ -408,9 +438,9 @@ a:hover {
 .contact__foot {
   margin-top: 120px;
   padding-top: 24px;
-  border-top: 1px solid #3a3a36;
+  border-top: 1px solid var(--foot-rule);
   font-size: 15px;
-  color: #a8a59d;
+  color: var(--foot-muted);
 }
 
 /* ---------- motion ---------- */
@@ -437,23 +467,24 @@ a:hover {
   }
 }
 
-@keyframes draw {
-  from {
-    background-size: 0% 4px;
-  }
+/* reveal-on-scroll: only hidden once JS is running, and never hidden again */
+.js-reveal .reveal:not(.is-in) {
+  opacity: 0;
+  transform: translateY(10px);
 }
 
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: up linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 45%;
-  }
-  .draw {
-    animation: draw linear both;
-    animation-timeline: view();
-    animation-range: entry 20% cover 45%;
-  }
+.reveal {
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+}
+
+.js-reveal .draw:not(.is-in) {
+  background-size: 0% 4px;
+}
+
+.draw {
+  transition: background-size 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s;
 }
 
 @media (prefers-reduced-motion: reduce) {
