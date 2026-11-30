@@ -114,8 +114,8 @@ a:hover {
 .ink {
   font-family: var(--serif);
   color: var(--print);
-  -webkit-mask-image: url('/ink-mask.png');
-  mask-image: url('/ink-mask.png');
+  -webkit-mask-image: url('./assets/ink-mask.png');
+  mask-image: url('./assets/ink-mask.png');
   -webkit-mask-size: 192px 192px;
   mask-size: 192px 192px;
 }
