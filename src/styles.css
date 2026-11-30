@@ -6,8 +6,33 @@
   --rule: #cfccc4;
   --print: #2e2c29;
   --accent: #7b1e1e;
+  --grain: url('/grain-light.png');
+  --foot-bg: #1a1a18;
+  --foot-fg: #edebe6;
+  --foot-muted: #a8a59d;
+  --foot-rule: #3a3a36;
+  --foot-hover: #d9b8b0;
+  color-scheme: light dark;
   --sans: 'Bricolage Grotesque', system-ui, sans-serif;
   --serif: 'Libre Caslon Text', Georgia, serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171614;
+    --ink: #e9e6df;
+    --ink-soft: #bdb8ae;
+    --muted: #96918a;
+    --rule: #34322e;
+    --print: #ddd8ce;
+    --accent: #cf7a6c;
+    --grain: url('/grain-dark.png');
+    --foot-bg: #0e0d0c;
+    --foot-fg: #e9e6df;
+    --foot-muted: #8f8a82;
+    --foot-rule: #2a2825;
+    --foot-hover: #e6b3a8;
+  }
 }
 
 *,
@@ -22,7 +47,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper) url('/grain-light.png') repeat;
+  background: var(--paper) var(--grain) repeat;
   color: var(--ink);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
@@ -368,8 +393,8 @@ a:hover {
   z-index: 4;
   overflow: hidden;
   padding: 140px 0 48px;
-  background: var(--ink) url('/grain-dark.png') repeat;
-  color: var(--paper);
+  background: var(--foot-bg) url('/grain-dark.png') repeat;
+  color: var(--foot-fg);
 }
 
 .contact__inner {
@@ -378,15 +403,15 @@ a:hover {
 }
 
 .contact .label {
-  color: #a8a59d;
+  color: var(--foot-muted);
 }
 
 .contact a {
-  color: var(--paper);
+  color: var(--foot-fg);
 }
 
 .contact a:hover {
-  color: #d9b8b0;
+  color: var(--foot-hover);
 }
 
 .contact__email {
@@ -413,9 +438,9 @@ a:hover {
 .contact__foot {
   margin-top: 120px;
   padding-top: 24px;
-  border-top: 1px solid #3a3a36;
+  border-top: 1px solid var(--foot-rule);
   font-size: 15px;
-  color: #a8a59d;
+  color: var(--foot-muted);
 }
 
 /* ---------- motion ---------- */
