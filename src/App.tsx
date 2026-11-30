@@ -233,11 +233,6 @@ function Contact() {
               linkedin
             </a>
           )}
-          {links.resume && (
-            <a href={links.resume} target="_blank" rel="noreferrer">
-              résumé
-            </a>
-          )}
         </p>
         <div className="contact__foot">
           <span>© {new Date().getFullYear()} nirjala shakya · made in kathmandu</span>

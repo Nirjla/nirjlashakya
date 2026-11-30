@@ -22,9 +22,8 @@ export const email = 'shakyanirjala6@gmail.com'
 
 export const links = {
   github: 'https://github.com/nirjla',
-  // TODO: add your LinkedIn and résumé URLs
+  // TODO: add your LinkedIn URL
   linkedin: '',
-  resume: '',
 }
 
 export const workGroups: WorkGroup[] = [
