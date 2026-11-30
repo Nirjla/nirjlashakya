@@ -28,7 +28,7 @@ export const links = {
 export const workGroups: WorkGroup[] = [
   {
     id: 'amnil',
-    label: 'at amnil',
+    label: 'at work',
     note: 'company work',
     items: [
       {
@@ -42,9 +42,9 @@ export const workGroups: WorkGroup[] = [
         stack: 'rag · microservices',
       },
       {
-        title: 'many models, one interface',
-        desc: 'multiple LLM providers with routing, fallbacks and cost control.',
-        stack: 'multi-llm · fallbacks',
+        title: 'multi-tenant architecture',
+        desc: 'one platform serving many clients, with isolated data and per-tenant configuration.',
+        stack: 'multi-tenant · microservices',
       },
       {
         title: 'omnichannel chatbot',
@@ -77,7 +77,7 @@ export const workGroups: WorkGroup[] = [
   },
   {
     id: 'club',
-    label: 'prime it club',
+    label: 'community',
     note: 'community work · open source',
     items: [
       {
