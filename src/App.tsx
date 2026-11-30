@@ -31,6 +31,13 @@ function Filters() {
         <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.6" result="m" />
         <feComposite in="d" in2="m" operator="in" />
       </filter>
+      <filter id="xerox-soft" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves={2} seed={3} result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale={3} xChannelSelector="R" yChannelSelector="G" result="d" />
+        <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves={1} seed={9} result="s" />
+        <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.4" result="m" />
+        <feComposite in="d" in2="m" operator="in" />
+      </filter>
     </svg>
   )
 }
