@@ -145,9 +145,9 @@ function Work({ workGroups }: { workGroups: WorkGroup[] }) {
 
   return (
     <section id="work" className="wrap section">
-      {/* No fade here: iOS Safari can leave an SVG-filtered heading blank inside an animated ancestor */}
+      {/* Texture via an image mask, not an SVG filter: some mobile GPUs drop SVG-filtered text */}
       <div>
-        <h2 className="xerox work__title">
+        <h2 className="ink work__title">
           things <span className="bounce" style={{ transform: 'translateY(-18%) rotate(-3deg)' }}>i've</span> worked{' '}
           <span className="bounce" style={{ transform: 'translateY(12%) rotate(2deg)', fontWeight: 700 }}>
             on

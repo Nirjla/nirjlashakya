@@ -111,6 +111,15 @@ a:hover {
   filter: url(#xerox);
 }
 
+.ink {
+  font-family: var(--serif);
+  color: var(--print);
+  -webkit-mask-image: url('/ink-mask.png');
+  mask-image: url('/ink-mask.png');
+  -webkit-mask-size: 128px 128px;
+  mask-size: 128px 128px;
+}
+
 .bounce {
   display: inline-block;
 }
