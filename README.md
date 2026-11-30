@@ -6,10 +6,11 @@ Personal portfolio of Nirjala Shakya (Zala), software engineer / AI agents engin
 
 | Version | What | Where |
 | --- | --- | --- |
-| v2 (current) | Minimal editorial site: photocopied serif name, tabbed work list | `main` |
-| v1 | Interactive terminal portfolio | tag `v1.0.0`, branch `v1-terminal` |
+| v3 (current) | Minimal editorial site: photocopied serif name, tabbed work list | `portfolio-v.3` → `main` |
+| v2 | Interactive terminal portfolio | `portfolio-v.2`, tag `v2.0.0` |
+| v1 | Earlier versions | `portfolio-v.1`, `portfolio-v.0` |
 
-To run v1 locally: `git checkout v1.0.0 && pnpm install && pnpm dev`.
+To run an older version locally: `git checkout v2.0.0 && pnpm install && pnpm dev`.
 
 ## Stack
 
