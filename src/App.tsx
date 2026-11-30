@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { email, links, type ExperienceItem, type WorkGroup } from './data'
+import { email, links, type ExperienceItem, type ToolGroup, type WorkGroup } from './data'
 import { useContent } from './useContent'
 
 function useKathmanduTime() {
@@ -145,12 +145,15 @@ function Work({ workGroups }: { workGroups: WorkGroup[] }) {
 
   return (
     <section id="work" className="wrap section">
-      <h2 className="reveal xerox work__title">
-        things <span className="bounce" style={{ transform: 'translateY(-18%) rotate(-3deg)' }}>i've</span> worked{' '}
-        <span className="bounce" style={{ transform: 'translateY(12%) rotate(2deg)', fontWeight: 700 }}>
-          on
-        </span>
-      </h2>
+      {/* fade on the wrapper, texture on the heading: Safari can drop elements that have both */}
+      <div className="reveal">
+        <h2 className="xerox work__title">
+          things <span className="bounce" style={{ transform: 'translateY(-18%) rotate(-3deg)' }}>i've</span> worked{' '}
+          <span className="bounce" style={{ transform: 'translateY(12%) rotate(2deg)', fontWeight: 700 }}>
+            on
+          </span>
+        </h2>
+      </div>
 
       <div role="tablist" aria-label="Work groups" className="tabs">
         {workGroups.map((g, i) => (
@@ -212,6 +215,27 @@ function Work({ workGroups }: { workGroups: WorkGroup[] }) {
   )
 }
 
+function Tools({ tools }: { tools: ToolGroup[] }) {
+  if (!tools.length) return null
+  return (
+    <section className="wrap section section--tight" aria-labelledby="tools-label">
+      <div className="exp">
+        <h2 id="tools-label" className="label exp__label">
+          tools
+        </h2>
+        <ul className="exp__list">
+          {tools.map((t) => (
+            <li key={t.label} className="tools__row reveal">
+              <span className="exp__when tools__label">{t.label}</span>
+              <span>{t.items}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
 function Experience({ experience }: { experience: ExperienceItem[] }) {
   return (
     <section className="wrap section section--tight" aria-labelledby="exp-label">
@@ -260,8 +284,8 @@ function Contact() {
 }
 
 export default function App() {
-  const { groups, experience } = useContent()
-  useReveal([groups, experience])
+  const { groups, experience, tools } = useContent()
+  useReveal([groups, experience, tools])
   return (
     <div className="page">
       <Filters />
@@ -269,6 +293,7 @@ export default function App() {
       <main>
         {groups.length > 0 && <Work workGroups={groups} />}
         <Experience experience={experience} />
+        <Tools tools={tools} />
       </main>
       <Contact />
     </div>

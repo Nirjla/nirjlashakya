@@ -18,6 +18,11 @@ export type ExperienceItem = {
   when: string
 }
 
+export type ToolGroup = {
+  label: string
+  items: string
+}
+
 export const email = 'shakyanirjala6@gmail.com'
 
 export const links = {
@@ -99,4 +104,11 @@ export const experience: ExperienceItem[] = [
   { role: 'node.js trainee', org: 'amnil technologies', when: 'sep – nov 2024' },
   { role: 'frontend developer trainee', org: 'infinity infosys', when: 'oct 2023 – mar 2024' },
   { role: 'bachelor in computer applications', org: 'prime college, tribhuvan university', when: '2022 – 2026' },
+]
+
+export const tools: ToolGroup[] = [
+  { label: 'languages', items: 'typescript · javascript · python' },
+  { label: 'ai', items: 'langchain · langgraph · rag · openai · anthropic · gemini' },
+  { label: 'backend', items: 'node · nestjs · express · fastapi · postgres · redis' },
+  { label: 'infra', items: 'docker · jenkins · github actions · supabase' },
 ]
