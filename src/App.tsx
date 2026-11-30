@@ -245,7 +245,7 @@ function Contact() {
           )}
         </p>
         <div className="contact__foot">
-          <span>© {new Date().getFullYear()} nirjala shakya · made in kathmandu</span>
+          <span>© {new Date().getFullYear()} nirjala shakya</span>
         </div>
       </div>
     </footer>
