@@ -13,11 +13,12 @@
   --foot-rule: #3a3a36;
   --foot-hover: #d9b8b0;
   --foot-grain: url('/grain-dark.png');
-  color-scheme: light dark;
+  color-scheme: light; /* was: light dark (dark mode disabled) */
   --sans: 'Bricolage Grotesque', system-ui, sans-serif;
   --serif: 'Libre Caslon Text', Georgia, serif;
 }
 
+/* Dark mode: disabled for now. Remove this comment wrapper to bring it back.
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #1b1916;
@@ -39,6 +40,7 @@
     filter: url(#xerox-soft);
   }
 }
+*/
 
 *,
 *::before,
