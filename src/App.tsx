@@ -145,8 +145,8 @@ function Work({ workGroups }: { workGroups: WorkGroup[] }) {
 
   return (
     <section id="work" className="wrap section">
-      {/* fade on the wrapper, texture on the heading: Safari can drop elements that have both */}
-      <div className="reveal">
+      {/* No fade here: iOS Safari can leave an SVG-filtered heading blank inside an animated ancestor */}
+      <div>
         <h2 className="xerox work__title">
           things <span className="bounce" style={{ transform: 'translateY(-18%) rotate(-3deg)' }}>i've</span> worked{' '}
           <span className="bounce" style={{ transform: 'translateY(12%) rotate(2deg)', fontWeight: 700 }}>
