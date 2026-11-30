@@ -1,548 +1,259 @@
-import { useState, useEffect, useRef, useCallback } from "react"
-import { AnimatePresence } from "framer-motion"
-import { Mail, Linkedin, Github, Coffee } from "lucide-react"
-import Terminal from "./components/Terminal"
-import BootScreen from "./components/BootScreen"
-import Workspace from "./components/Workspace"
-import Dock, { getDockItems } from "./components/Dock"
-import { sections } from "./data/sections"
-import { applyTheme } from "./utils/themes"
-import "./App.css"
-import type React from "react"
+import { useEffect, useId, useState } from 'react'
+import { email, links, type ExperienceItem, type WorkGroup } from './data'
+import { useContent } from './useContent'
 
-// ASCII Art Banner
-const ASCII_BANNER = `
- ███╗   ██╗██╗██████╗      ██╗██╗      █████╗ 
- ████╗  ██║██║██╔══██╗     ██║██║     ██╔══██╗
- ██╔██╗ ██║██║██████╔╝     ██║██║     ███████║
- ██║╚██╗██║██║██╔══██╗██   ██║██║     ██╔══██║
- ██║ ╚████║██║██║  ██║╚█████╔╝███████╗██║  ██║
- ╚═╝  ╚═══╝╚═╝╚═╝  ╚═╝ ╚════╝ ╚══════╝╚═╝  ╚═╝
-`
+function useKathmanduTime() {
+  const format = () =>
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Kathmandu',
+      hour: 'numeric',
+      minute: '2-digit',
+    })
+      .format(new Date())
+      .toLowerCase()
 
-// Available commands for autocomplete
-const AVAILABLE_COMMANDS = [
-  "help",
-  "about",
-  "experience",
-  "skills",
-  "projects",
-  "education",
-  "contact",
-  "clear",
-  "clear history",
-  "neofetch",
-  "whoami",
-  "ls",
-  "pwd",
-  "date",
-  "echo",
-  "sudo hire me",
-  "coffee",
-  "history",
-  "shortcuts",
-  "exit"
+  const [time, setTime] = useState(format)
+  useEffect(() => {
+    const id = window.setInterval(() => setTime(format()), 20_000)
+    return () => window.clearInterval(id)
+  }, [])
+  return time
+}
+
+/** SVG filters: page grain + photocopied ink for display type. */
+function Filters() {
+  return (
+    <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
+      <filter id="xerox" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves={2} seed={3} result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale={4} xChannelSelector="R" yChannelSelector="G" result="d" />
+        <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves={1} seed={9} result="s" />
+        <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.6" result="m" />
+        <feComposite in="d" in2="m" operator="in" />
+      </filter>
+      <filter id="grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} stitchTiles="stitch" />
+      </filter>
+      <filter id="grain-dark">
+        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves={2} seed={4} stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+    </svg>
+  )
+}
+
+function Grain({ dark = false }: { dark?: boolean }) {
+  return (
+    <svg aria-hidden="true" className={dark ? 'grain grain--dark' : 'grain'}>
+      <rect width="100%" height="100%" filter={dark ? 'url(#grain-dark)' : 'url(#grain)'} />
+    </svg>
+  )
+}
+
+const nameLetters = [
+  { ch: 'z', y: '0', s: 1, r: -3 },
+  { ch: 'a', y: '-14%', s: 0.88, r: 4 },
+  { ch: 'l', y: '-34%', s: 1.08, r: -2 },
+  { ch: 'a', y: '4%', s: 0.94, r: 5 },
 ]
 
-// Command metadata for loading states
-const COMMAND_METADATA: Record<string, { loadingMsg: string; icon?: string }> = {
-  "about": { loadingMsg: "Fetching bio...", icon: "ℹ" },
-  "experience": { loadingMsg: "Loading work history...", icon: "💼" },
-  "skills": { loadingMsg: "Compiling technical skills...", icon: "⚙" },
-  "projects": { loadingMsg: "Pulling up projects...", icon: "🚀" },
-  "education": { loadingMsg: "Retrieving academic background...", icon: "🎓" },
-  "contact": { loadingMsg: "Preparing contact info...", icon: "📧" },
+function Hero() {
+  const time = useKathmanduTime()
+  return (
+    <header className="hero wrap">
+      <div className="hero__top">
+        <p className="hero__time">it's {time} in kathmandu</p>
+        <div className="hero__intro">
+          <h1 className="hero__lede">
+            nirjala shakya, software engineer / ai agents engineer. i build with LLMs: retrieval, agents, and the
+            backend underneath.
+          </h1>
+          <nav className="hero__links" aria-label="Primary">
+            <a href="#work">see my work</a>
+            <a href="#contact">contact</a>
+            <a href={links.github} target="_blank" rel="noreferrer">
+              github
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <div className="name xerox" aria-hidden="true">
+        <span className="bounce name__pre" style={{ transform: 'translateY(-9vw) rotate(-6deg)' }}>
+          <span className="rise">(nirjala)</span>
+        </span>
+        <span className="name__main">
+          {nameLetters.map((l, i) => (
+            <span key={i} className="bounce" style={{ transform: `translateY(${l.y}) scale(${l.s}) rotate(${l.r}deg)` }}>
+              <span className="rise" style={{ animationDelay: `${i * 0.06}s` }}>
+                {l.ch}
+              </span>
+            </span>
+          ))}
+        </span>
+        <span className="bounce name__post" style={{ transform: 'translateY(-14vw) rotate(4deg)' }}>
+          <span className="rise" style={{ animationDelay: '0.24s' }}>
+            shakya
+          </span>
+        </span>
+        <span className="bounce name__year" style={{ transform: 'translateY(1vw)' }}>
+          <span className="rise" style={{ animationDelay: '0.3s' }}>
+            2026
+          </span>
+        </span>
+      </div>
+    </header>
+  )
 }
 
-function App() {
-  const [showBoot, setShowBoot] = useState(() => {
-    // Check if user has seen boot screen before
-    if (typeof window !== 'undefined') {
-      return !localStorage.getItem('bootScreenSeen')
-    }
-    return true
-  })
-  const [history, setHistory] = useState<Array<{ command: string; output: React.JSX.Element | string; isLoading?: boolean; loadingMsg?: string }>>([])
-  const [currentCommand, setCurrentCommand] = useState("")
-  const [activeSection, setActiveSection] = useState("")
-  const [commandHistory, setCommandHistory] = useState<string[]>(() => {
-    // Load command history from localStorage
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('commandHistory')
-      return saved ? JSON.parse(saved) : []
-    }
-    return []
-  })
-  const [historyIndex, setHistoryIndex] = useState(-1)
-  const [suggestions, setSuggestions] = useState<string[]>([])
-  const [isInitialized, setIsInitialized] = useState(false)
-  const [showSettings, setShowSettings] = useState(false)
+function Work({ workGroups }: { workGroups: WorkGroup[] }) {
+  const [tab, setTab] = useState(workGroups[0]?.id ?? '')
+  const [open, setOpen] = useState<number | null>(null)
+  const baseId = useId()
+  const group = workGroups.find((g) => g.id === tab) ?? workGroups[0]
 
-  const terminalRef = useRef<HTMLDivElement>(null)
-  const lastCommandTimeRef = useRef<number>(0)
-
-  // Handle boot screen completion and apply initial theme
-  const handleBootComplete = () => {
-    setShowBoot(false)
-    localStorage.setItem('bootScreenSeen', 'true')
-    // Apply theme from localStorage if it exists
-    const savedTheme = localStorage.getItem('terminalSettings')
-    if (savedTheme) {
-      try {
-        const settings = JSON.parse(savedTheme)
-        applyTheme(settings.theme)
-      } catch (e) {
-        // Ignore parse errors
-      }
-    }
+  const select = (id: string) => {
+    setTab(id)
+    setOpen(null)
   }
 
-  // Welcome message with ASCII art
-  const getWelcomeMessage = (): React.ReactNode => (
-    <div className="py-2 fade-in">
-      <pre className="text-accent text-xs md:text-sm font-mono glitch-text leading-tight overflow-x-auto">
-        {ASCII_BANNER}
-      </pre>
-      <div className="mt-4 space-y-2">
-        <p className="text-primary-foreground text-lg">
-          Welcome!
-        </p>
-        {/* <p className="text-muted-foreground">
-          I'm <span className="text-accent font-semibold">Nirjla Shakya</span>, a Software Engineer.
-        </p> */}
-        <p className="text-muted-foreground mt-3">
-          Type <span className="text-accent font-mono bg-secondary px-2 py-0.5 rounded">help</span> to see available commands, or click the navigation panel.
-        </p>
-      </div>
-    </div>
-  )
-
-  // Initialize with welcome message
-  useEffect(() => {
-    if (!isInitialized) {
-      setHistory([{ command: "welcome", output: getWelcomeMessage() as React.JSX.Element }])
-      setIsInitialized(true)
-    }
-  }, [isInitialized])
-
-  // Persist command history to localStorage
-  useEffect(() => {
-    if (commandHistory.length > 0) {
-      localStorage.setItem('commandHistory', JSON.stringify(commandHistory))
-    }
-  }, [commandHistory])
-
-  // Neofetch-style system info
-  const getNeofetch = (): React.ReactNode => (
-    <div className="py-2 fade-in">
-      <div className="flex flex-col md:flex-row gap-6">
-        <pre className="text-accent text-xs leading-tight">
-          {`    .--.    
-   |o_o |   
-   |:_/ |   
-  //   \\ \\  
- (|     | ) 
-/'\_   _/\`\\
-\\___)=(___/`}
-        </pre>
-        <div className="space-y-1 text-sm">
-          <p><span className="text-accent font-bold">nirjla</span>@<span className="text-accent font-bold">portfolio</span></p>
-          <p className="text-muted-foreground">─────────────────</p>
-          <p><span className="text-accent">OS:</span> <span className="text-muted-foreground">Human 1.0</span></p>
-          <p><span className="text-accent">Host:</span> <span className="text-muted-foreground">Kathmandu, Nepal</span></p>
-          <p><span className="text-accent">Kernel:</span> <span className="text-muted-foreground">Creative Mind v2.0</span></p>
-          <p><span className="text-accent">Uptime:</span> <span className="text-muted-foreground">2 years in tech</span></p>
-          <p><span className="text-accent">Shell:</span> <span className="text-muted-foreground">zsh/bash enthusiast</span></p>
-          <p><span className="text-accent">Languages:</span> <span className="text-muted-foreground">JS, TS</span></p>
-          <p><span className="text-accent">IDE:</span> <span className="text-muted-foreground">VS Code / Cursor</span></p>
-        </div>
-      </div>
-    </div>
-  )
-
-  // Help command output
-  const getHelpOutput = (): React.ReactNode => (
-    <div className="py-2 fade-in">
-      <p className="font-bold text-accent mb-3 flex items-center gap-2">
-        <span></span> Available Commands
-      </p>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1">
-        <div className="space-y-1">
-          <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Navigation</p>
-          {[
-            { cmd: "about", desc: "Learn about me" },
-            { cmd: "experience", desc: "Work history" },
-            { cmd: "skills", desc: "Technical skills" },
-            { cmd: "projects", desc: "My projects" },
-            { cmd: "education", desc: "Academic background" },
-            { cmd: "contact", desc: "Get in touch" },
-          ].map(({ cmd, desc }) => (
-            <p key={cmd} className="stagger-item">
-              <span className="text-accent font-mono">{cmd}</span>
-              <span className="text-muted-foreground"> - {desc}</span>
-            </p>
-          ))}
-        </div>
-        <div className="space-y-1">
-          <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Utilities</p>
-          {[
-            { cmd: "neofetch", desc: "System info style intro" },
-            { cmd: "whoami", desc: "Current user" },
-            { cmd: "clear", desc: "Clear terminal" },
-            { cmd: "history", desc: "Command history" },
-            { cmd: "date", desc: "Current date" },
-            { cmd: "shortcuts", desc: "Keyboard bindings" },
-          ].map(({ cmd, desc }) => (
-            <p key={cmd} className="stagger-item">
-              <span className="text-accent font-mono">{cmd}</span>
-              <span className="text-muted-foreground"> - {desc}</span>
-            </p>
-          ))}
-        </div>
-      </div>
-      <p className="mt-4 text-xs text-muted-foreground">
-        Tip: Use <kbd className="px-1 py-0.5 bg-secondary rounded text-accent">Tab</kbd> for autocomplete and
-        <kbd className="px-1 py-0.5 bg-secondary rounded text-accent ml-1">↑↓</kbd> for history navigation
-      </p>
-    </div>
-  )
-
-  // Keyboard shortcuts output
-  const getShortcutsOutput = (): React.ReactNode => (
-    <div className="py-2 fade-in">
-      <p className="font-bold text-accent mb-4 flex items-center gap-2">
-        ⌨ Keyboard Shortcuts
-      </p>
-      <div className="space-y-4">
-        <div>
-          <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Navigation</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
-            <p className="flex justify-between">
-              <kbd className="px-2 py-1 bg-secondary rounded text-accent font-mono">↑ / ↓</kbd>
-              <span className="text-muted-foreground">Navigate command history</span>
-            </p>
-            <p className="flex justify-between">
-              <kbd className="px-2 py-1 bg-secondary rounded text-accent font-mono">Tab</kbd>
-              <span className="text-muted-foreground">Autocomplete command</span>
-            </p>
-            <p className="flex justify-between">
-              <kbd className="px-2 py-1 bg-secondary rounded text-accent font-mono">Escape</kbd>
-              <span className="text-muted-foreground">Clear input & suggestions</span>
-            </p>
-            <p className="flex justify-between">
-              <kbd className="px-2 py-1 bg-secondary rounded text-accent font-mono">Enter</kbd>
-              <span className="text-muted-foreground">Execute command</span>
-            </p>
-          </div>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Tips</p>
-          <ul className="space-y-1 text-sm text-muted-foreground list-disc list-inside">
-            <li>Start typing a command, then press <kbd className="px-1 py-0.5 bg-secondary rounded text-accent text-xs font-mono">Tab</kbd> to autocomplete</li>
-            <li>Use <kbd className="px-1 py-0.5 bg-secondary rounded text-accent text-xs font-mono">↑</kbd> to go back in command history</li>
-            <li>Type <kbd className="px-1 py-0.5 bg-secondary rounded text-accent text-xs font-mono">help</kbd> for full command list</li>
-            <li>Click the sidebar or panel buttons to execute commands</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  )
-
-  // Easter egg outputs
-  const easterEggs: Record<string, () => React.ReactNode | string> = {
-    "sudo hire me": () => (
-      <div className="py-2 fade-in">
-        <div className="space-y-2 pl-4 border-l-2 border-accent">
-          <p className="flex items-center gap-2">
-            <Mail className="w-4 h-4 text-accent" />
-            <a href="mailto:shakyanirjala6@gmail.com" className="text-accent hover:underline">
-              shakyanirjala6@gmail.com
-            </a>
-          </p>
-          <p className="flex items-center gap-2">
-            <Linkedin className="w-4 h-4 text-blue-400" />
-            <a href="https://www.linkedin.com/in/nirjalashakya" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">
-              linkedin.com/in/nirjalashakya
-            </a>
-          </p>
-          <p className="flex items-center gap-2">
-            <Github className="w-4 h-4" />
-            <a href="https://github.com/nirjla" target="_blank" rel="noopener noreferrer" className="hover:underline">
-              github.com/nirjla
-            </a>
-          </p>
-        </div>
-        <p className="mt-4 text-muted-foreground text-sm">
-          Looking forward to hearing from you!
-        </p>
-      </div>
-    ),
-    "coffee": () => (
-      <div className="py-2 fade-in">
-        <pre className="text-amber-400 text-sm">
-          {`    ( (
-     ) )
-  ........
-  |      |]
-  \\      /
-   \`----'`}
-        </pre>
-        <p className="mt-2 text-primary-foreground flex items-center gap-2">
-          <Coffee className="w-4 h-4 text-amber-400" />
-          Brewing fresh coffee...
-        </p>
-        <p className="text-muted-foreground text-sm mt-1">
-          Fun fact: I run on coffee and code!
-        </p>
-      </div>
-    ),
-    "rm -rf /": () => (
-      <div className="py-2 fade-in text-red-400">
-        <p className="font-bold">Permission denied!</p>
-        <p className="text-muted-foreground mt-1">Nice try! But this system is protected.</p>
-      </div>
-    ),
-    "exit": () => (
-      <div className="py-2 fade-in">
-        <p className="text-accent">Thanks for visiting!</p>
-        <p className="text-muted-foreground mt-1">But wait... where would you go? This is a portfolio, not a real terminal!</p>
-      </div>
-    ),
-    "sudo rm -rf /": () => (
-      <div className="py-2 fade-in text-red-400">
-        <p className="font-bold">Root access denied!</p>
-        <p className="text-muted-foreground mt-1">I appreciate your persistence, but not today!</p>
-      </div>
-    ),
-  }
-
-  const executeCommand = useCallback(async (command: string) => {
-    // Debounce - prevent rapid command submissions (within 100ms)
-    const now = Date.now()
-    if (now - lastCommandTimeRef.current < 100) {
-      return
-    }
-    lastCommandTimeRef.current = now
-
-    const cmd = command.trim().toLowerCase()
-
-    // Add to command history
-    if (cmd && cmd !== commandHistory[0]) {
-      setCommandHistory(prev => [cmd, ...prev].slice(0, 50))
-    }
-    setHistoryIndex(-1)
-
-    // Get loading message from metadata
-    const metadata = COMMAND_METADATA[cmd]
-    const loadingMsg = metadata?.loadingMsg || "Processing..."
-
-    // Add loading state
-    const loadingEntry = { command: cmd, output: "", isLoading: true, loadingMsg }
-    setHistory(prev => [...prev, loadingEntry])
-
-    let output: React.ReactNode | string = `Command not found: ${cmd}. Type 'help' to see available commands.`
-
-    // Process commands
-    if (cmd === "help") {
-      output = getHelpOutput()
-    } else if (cmd === "clear") {
-      setHistory([])
-      setActiveSection("")
-      return
-    } else if (cmd === "clear history") {
-      setCommandHistory([])
-      localStorage.removeItem('commandHistory')
-      output = (
-        <div className="py-2 fade-in">
-          <p className="text-accent">✓ Command history cleared</p>
-        </div>
-      )
-    } else if (cmd === "neofetch") {
-      output = getNeofetch()
-    } else if (cmd === "whoami") {
-      output = (
-        <div className="py-2 fade-in">
-          <p className="text-accent font-bold">nirjla</p>
-          <p className="text-muted-foreground text-sm">Software Engineer | Web Developer | Tech Enthusiast</p>
-        </div>
-      )
-    } else if (cmd === "pwd") {
-      output = <p className="text-primary-foreground py-2 fade-in">/home/nirjla/portfolio</p>
-    } else if (cmd === "ls") {
-      output = (
-        <div className="py-2 fade-in flex flex-wrap gap-4 font-mono">
-          <span className="text-blue-400">about/</span>
-          <span className="text-blue-400">experience/</span>
-          <span className="text-blue-400">skills/</span>
-          <span className="text-blue-400">projects/</span>
-          <span className="text-blue-400">education/</span>
-          <span className="text-accent">README.md</span>
-          <span className="text-muted-foreground">package.json</span>
-        </div>
-      )
-    } else if (cmd === "date") {
-      output = <p className="text-primary-foreground py-2 fade-in">{new Date().toString()}</p>
-    } else if (cmd.startsWith("echo ")) {
-      const text = command.slice(5)
-      output = <p className="text-primary-foreground py-2 fade-in">{text}</p>
-    } else if (cmd === "history") {
-      output = (
-        <div className="py-2 fade-in">
-          {commandHistory.length === 0 ? (
-            <p className="text-muted-foreground">No commands in history</p>
-          ) : (
-            commandHistory.slice(0, 10).map((c, i) => (
-              <p key={i} className="text-muted-foreground">
-                <span className="text-accent mr-2">{i + 1}</span>
-                {c}
-              </p>
-            ))
-          )}
-        </div>
-      )
-    } else if (cmd === "shortcuts") {
-      output = getShortcutsOutput()
-    } else if (easterEggs[cmd]) {
-      output = easterEggs[cmd]()
-    } else if (sections[cmd]) {
-      setActiveSection(cmd)
-      output = await sections[cmd]()
-    } else if (cmd === "welcome") {
-      output = getWelcomeMessage()
-    }
-
-    // Update history with actual output
-    setHistory(prev => prev.map((item, index) =>
-      index === prev.length - 1 ? { command: cmd, output: output as React.JSX.Element, isLoading: false } : item
-    ))
-    setCurrentCommand("")
-
-    // Scroll to bottom
-    setTimeout(() => {
-      if (terminalRef.current) {
-        terminalRef.current.scrollTop = terminalRef.current.scrollHeight
-      }
-    }, 50)
-  }, [commandHistory])
-
-  const handleCommandChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value
-    setCurrentCommand(value)
-
-    // Update suggestions
-    if (value.length > 0) {
-      const matches = AVAILABLE_COMMANDS.filter(cmd =>
-        cmd.toLowerCase().startsWith(value.toLowerCase())
-      )
-      setSuggestions(matches)
-    } else {
-      setSuggestions([])
-    }
-  }
-
-  const handleSuggestionSelect = (selectedIndex: number) => {
-    if (suggestions[selectedIndex]) {
-      setCurrentCommand(suggestions[selectedIndex])
-      setSuggestions([])
-    }
-  }
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    // Tab autocomplete - only if not handled by CommandPrompt
-    if (e.key === "Tab") {
-      e.preventDefault()
-      if (suggestions.length > 0) {
-        setCurrentCommand(suggestions[0])
-        setSuggestions([])
-      }
-    }
-
-    // Command history navigation
-    if (e.key === "ArrowUp") {
-      e.preventDefault()
-      if (commandHistory.length > 0) {
-        const newIndex = Math.min(historyIndex + 1, commandHistory.length - 1)
-        setHistoryIndex(newIndex)
-        setCurrentCommand(commandHistory[newIndex])
-      }
-    }
-
-    if (e.key === "ArrowDown") {
-      e.preventDefault()
-      if (historyIndex > 0) {
-        const newIndex = historyIndex - 1
-        setHistoryIndex(newIndex)
-        setCurrentCommand(commandHistory[newIndex])
-      } else if (historyIndex === 0) {
-        setHistoryIndex(-1)
-        setCurrentCommand("")
-      }
-    }
-
-    // Escape to clear
-    if (e.key === "Escape") {
-      setCurrentCommand("")
-      setSuggestions([])
-      setHistoryIndex(-1)
-    }
-  }
-
-  const handleCommandSubmit = (e: React.FormEvent) => {
+  const onTabKey = (e: React.KeyboardEvent, index: number) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
     e.preventDefault()
-    if (currentCommand.trim()) {
-      executeCommand(currentCommand)
-    }
+    const next = (index + (e.key === 'ArrowRight' ? 1 : -1) + workGroups.length) % workGroups.length
+    select(workGroups[next].id)
+    document.getElementById(`${baseId}-tab-${workGroups[next].id}`)?.focus()
   }
-
-  // Focus input on mount
-  useEffect(() => {
-    const input = document.getElementById("command-input")
-    if (input) {
-      input.focus()
-    }
-  }, [])
-
-  const dockItems = getDockItems((command) => {
-    setCurrentCommand(command)
-    // Trigger command execution
-    setTimeout(() => {
-      executeCommand(command)
-    }, 0)
-  })
 
   return (
-    <>
-      <AnimatePresence>
-        {showBoot && <BootScreen onBootComplete={handleBootComplete} />}
-      </AnimatePresence>
+    <section id="work" className="wrap section">
+      <h2 className="reveal xerox work__title">
+        things <span className="bounce" style={{ transform: 'translateY(-18%) rotate(-3deg)' }}>i've</span> worked{' '}
+        <span className="bounce" style={{ transform: 'translateY(12%) rotate(2deg)', fontWeight: 700 }}>
+          on
+        </span>
+      </h2>
 
-      <Workspace
-        showRightPanel={true}
-      >
+      <div role="tablist" aria-label="Work groups" className="tabs">
+        {workGroups.map((g, i) => (
+          <button
+            key={g.id}
+            id={`${baseId}-tab-${g.id}`}
+            role="tab"
+            aria-selected={g.id === tab}
+            aria-controls={`${baseId}-panel`}
+            tabIndex={g.id === tab ? 0 : -1}
+            className="tab"
+            onClick={() => select(g.id)}
+            onKeyDown={(e) => onTabKey(e, i)}
+          >
+            {g.label}
+          </button>
+        ))}
+      </div>
 
-        <div className="flex flex-col h-full relative z-10">
-          <Terminal
-            ref={terminalRef}
-            history={history}
-            currentCommand={currentCommand}
-            onCommandChange={handleCommandChange}
-            onCommandSubmit={handleCommandSubmit}
-            onKeyDown={handleKeyDown}
-            activeSection={activeSection}
-            suggestions={suggestions}
-            onSuggestionSelect={handleSuggestionSelect}
-          />
-        </div>
-      </Workspace>
-
-      {!showBoot && (
-        <>
-          {/* Desktop Dock - shown on small and larger screens */}
-          <Dock items={dockItems} />
-        </>
-      )}
-    </>
+      <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${tab}`} key={tab}>
+        <p className="label work__note">{group.note}</p>
+        <ul className="work__list">
+          {group.items.map((item, i) => {
+            const isOpen = open === i
+            const descId = `${baseId}-${tab}-${i}`
+            return (
+              <li key={item.title} className="item" style={{ animationDelay: `${i * 0.05}s` }}>
+                <button
+                  className="row"
+                  aria-expanded={isOpen}
+                  aria-controls={descId}
+                  onClick={() => setOpen(isOpen ? null : i)}
+                >
+                  <span className="row__title">{item.title}</span>
+                  <span className="row__stack">{item.stack}</span>
+                  <span className="row__sign" aria-hidden="true">
+                    {isOpen ? '−' : '+'}
+                  </span>
+                </button>
+                {isOpen && (
+                  <p id={descId} className="row__desc">
+                    {item.desc}
+                    {item.link && (
+                      <>
+                        {' '}
+                        <a href={item.link} target="_blank" rel="noreferrer">
+                          view code ↗
+                        </a>
+                      </>
+                    )}
+                  </p>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </section>
   )
 }
 
-export default App
+function Experience({ experience }: { experience: ExperienceItem[] }) {
+  return (
+    <section className="wrap section section--tight" aria-labelledby="exp-label">
+      <div className="exp">
+        <h2 id="exp-label" className="label exp__label">
+          experience
+        </h2>
+        <ul className="exp__list">
+          {experience.map((e) => (
+            <li key={e.role + e.when} className="exp__row reveal">
+              <span>{e.role}</span>
+              <span className="exp__org">{e.org}</span>
+              <span className="exp__when">{e.when}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+function Contact() {
+  return (
+    <footer id="contact" className="contact">
+      <Grain dark />
+      <div className="wrap contact__inner">
+        <p className="label reveal contact__label">contact</p>
+        <a href={`mailto:${email}`} className="contact__email draw">
+          {email}
+        </a>
+        <p className="contact__links">
+          <a href={links.github} target="_blank" rel="noreferrer">
+            github
+          </a>
+          {links.linkedin && (
+            <a href={links.linkedin} target="_blank" rel="noreferrer">
+              linkedin
+            </a>
+          )}
+        </p>
+        <div className="contact__foot">
+          <span>© {new Date().getFullYear()} nirjala shakya · made in kathmandu</span>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+export default function App() {
+  const { groups, experience } = useContent()
+  return (
+    <div className="page">
+      <Filters />
+      <Grain />
+      <Hero />
+      <main>
+        {groups.length > 0 && <Work workGroups={groups} />}
+        <Experience experience={experience} />
+      </main>
+      <Contact />
+    </div>
+  )
+}
