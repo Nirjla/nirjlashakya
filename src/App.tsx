@@ -200,7 +200,7 @@ function Work({ workGroups }: { workGroups: WorkGroup[] }) {
                       <>
                         {' '}
                         <a href={item.link} target="_blank" rel="noreferrer">
-                          view code ↗
+                          {item.link.includes('github.com') ? 'view code ↗' : 'visit site ↗'}
                         </a>
                       </>
                     )}

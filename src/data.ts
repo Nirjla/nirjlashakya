@@ -89,11 +89,13 @@ export const workGroups: WorkGroup[] = [
         title: 'prime creative hub',
         desc: "the club's official site, migrated to next.js and a sanity CMS with auto-deploys.",
         stack: 'next.js · sanity · github actions',
+        link: 'https://creativehub.primeitclub.com/',
       },
       {
         title: 'ict meetup',
         desc: "the event's site, api and admin panel: email integration, speakers and editions.",
         stack: 'react · node · admin',
+        link: 'https://ictmeetup.primeitclub.com/',
       },
     ],
   },
