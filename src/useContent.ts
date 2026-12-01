@@ -13,13 +13,19 @@ type Content = { groups: WorkGroup[]; experience: ExperienceItem[]; tools: ToolG
 
 const month = (d: Date) => d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }).toLowerCase()
 
+/** Read only the calendar date, so "2024-12-01 00:00" stays December in every timezone. */
+const day = (v: string) => {
+  const [y, m, d] = v.slice(0, 10).split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d))
+}
+
 /** "dec 2024 – now", "sep – nov 2024", "2022 – 2026" */
 function range(start: string | null, end: string | null, yearsOnly = false): string {
   if (!start) return ''
-  const s = new Date(start)
-  if (yearsOnly) return `${s.getUTCFullYear()} – ${end ? new Date(end).getUTCFullYear() : 'now'}`
+  const s = day(start)
+  if (yearsOnly) return `${s.getUTCFullYear()} – ${end ? day(end).getUTCFullYear() : 'now'}`
   if (!end) return `${month(s)} ${s.getUTCFullYear()} – now`
-  const e = new Date(end)
+  const e = day(end)
   return s.getUTCFullYear() === e.getUTCFullYear()
     ? `${month(s)} – ${month(e)} ${e.getUTCFullYear()}`
     : `${month(s)} ${s.getUTCFullYear()} – ${month(e)} ${e.getUTCFullYear()}`
