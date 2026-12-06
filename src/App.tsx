@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { email, links, type ExperienceItem, type ToolGroup, type WorkGroup } from './data'
 import { useContent } from './useContent'
 import { Journey } from './Journey'
@@ -126,6 +126,24 @@ function Hero() {
   )
 }
 
+/** Turns "[text](https://…)" in content into a link. Only http(s) links; everything else stays plain text. */
+function withLinks(text: string) {
+  const parts: ReactNode[] = []
+  const re = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g
+  let last = 0
+  for (const m of text.matchAll(re)) {
+    parts.push(text.slice(last, m.index))
+    parts.push(
+      <a key={m.index} href={m[2]} target="_blank" rel="noreferrer">
+        {m[1]}
+      </a>,
+    )
+    last = m.index + m[0].length
+  }
+  parts.push(text.slice(last))
+  return parts
+}
+
 function Projects({ group }: { group: WorkGroup }) {
   return (
     <ul className="entries">
@@ -143,7 +161,7 @@ function Projects({ group }: { group: WorkGroup }) {
                 <Scribble />
               </span>
             )}
-            <span className="entry__desc">{item.desc}</span>
+            <span className="entry__desc">{withLinks(item.desc)}</span>
             <span className="dim">{item.stack}</span>
           </li>
         )

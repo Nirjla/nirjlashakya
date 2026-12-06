@@ -21,7 +21,7 @@ Vite, React 19, TypeScript, plain CSS. Deployed to GitHub Pages by `.github/work
 Content is read from Supabase at runtime, so you can edit it without redeploying:
 
 - `work_groups`: the project blocks, such as on my own and community (`id`, `label`, `note`, `sort_order`). A group with no published items is not shown.
-- `work_items`: the projects (`group_id`, `title`, `description`, `stack`, `link`, `sort_order`, `published`)
+- `work_items`: the projects (`group_id`, `title`, `description`, `stack`, `link`, `sort_order`, `published`). A description can hold a link written as `[text](https://…)`.
 - `experience`: the stops on the journey line, oldest first. The line is shaped for three stops; check where the text lands when you add a fourth.
 - `education`: the education block
 - `tool_groups`: the tools row (`label`, `items` separated by ` · `)
