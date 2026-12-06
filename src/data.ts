@@ -33,38 +33,6 @@ export const links = {
 
 export const workGroups: WorkGroup[] = [
   {
-    id: 'amnil',
-    label: 'at work',
-    note: 'company work',
-    items: [
-      {
-        title: 'building agents',
-        desc: 'multi-step agents in langgraph, from customer assistants to a decision agent that checks cases against policy rules.',
-        stack: 'langgraph · multi-agent',
-      },
-      {
-        title: 'rag, in production',
-        desc: 'retrieval microservices with a custom retriever, tuned for relevance.',
-        stack: 'rag · microservices',
-      },
-      {
-        title: 'multi-tenant architecture',
-        desc: 'one platform serving many clients, with isolated data and per-tenant configuration.',
-        stack: 'multi-tenant · microservices',
-      },
-      {
-        title: 'omnichannel chatbot',
-        desc: 'one RAG assistant answering customers across social channels.',
-        stack: 'omnichannel · rag',
-      },
-      {
-        title: 'botpress, node 12 → 24',
-        desc: 'moved our self-hosted botpress v12 from node 12 to node 24.',
-        stack: 'botpress v12 · node 24',
-      },
-    ],
-  },
-  {
     id: 'own',
     label: 'on my own',
     note: 'side projects · code on github',

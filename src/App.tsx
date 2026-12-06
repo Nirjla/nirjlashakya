@@ -170,7 +170,7 @@ function JourneySection({ experience }: { experience: ExperienceItem[] }) {
 
 function Work({ workGroups, experience, tools }: { workGroups: WorkGroup[]; experience: ExperienceItem[]; tools: ToolGroup[] }) {
   const edu = experience.filter((e) => e.kind === 'edu')
-  const showcase = workGroups.filter((g) => g.id !== 'amnil' && g.items.length)
+  const showcase = workGroups.filter((g) => g.items.length)
 
   return (
     <section id="work" className="wrap section">
