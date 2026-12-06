@@ -535,3 +535,388 @@ a:hover {
     transition: none !important;
   }
 }
+
+/* ---------- index sheet: journey, projects, tools ---------- */
+
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 88px clamp(40px, 6vw, 112px);
+  margin-top: 88px;
+}
+
+.sheet__col {
+  display: grid;
+  gap: 88px;
+  align-content: start;
+}
+
+.blk {
+  display: grid;
+  grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.blk__label {
+  margin: 0;
+  font: 700 clamp(24px, 2.3vw, 31px) / 0.92 var(--sans);
+  font-variation-settings: 'opsz' 96;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.blk__body {
+  padding-top: 2px;
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.dim {
+  color: var(--muted);
+}
+
+.now {
+  color: var(--accent);
+}
+
+.entries {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entries--tight {
+  gap: 12px;
+}
+
+.entries li {
+  display: grid;
+}
+
+.entry__name {
+  width: fit-content;
+  font-weight: 400;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+
+a.entry__name:hover {
+  color: var(--accent);
+}
+
+
+.entry__desc {
+  max-width: 46ch;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 960px) {
+  .sheet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 64px;
+    margin-top: 56px;
+  }
+  .sheet__col {
+    gap: 64px;
+  }
+}
+
+@media (max-width: 560px) {
+  .blk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+
+.sheet__wide {
+  grid-column: 1 / -1;
+}
+
+.sheet__wide .blk {
+  grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr);
+}
+
+.toolset {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toolset li {
+  display: grid;
+  align-content: start;
+}
+
+@media (max-width: 960px) {
+  .sheet__wide {
+    grid-column: auto;
+  }
+  .toolset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .toolset {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  .sheet__wide .blk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .toolset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+  }
+}
+
+/* ---------- journey: one looping ink line ---------- */
+
+.journey-band {
+  padding-bottom: 40px;
+}
+
+.journey-band + .section {
+  padding-top: 100px;
+}
+
+.trail {
+  position: relative;
+  width: 100%;
+  margin-top: 48px;
+}
+
+.trail__line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.trail__line path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-dashoffset 2.8s cubic-bezier(0.55, 0.05, 0.25, 1);
+}
+
+.trail__stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.is-drawn .stop {
+  opacity: 1;
+}
+
+.stop__dot {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 5px var(--paper);
+}
+
+.stop.is-now .stop__dot {
+  background: var(--accent);
+}
+
+.stop__text {
+  position: absolute;
+  width: clamp(220px, 24vw, 330px);
+}
+
+.stop--below .stop__text {
+  left: -10px;
+  top: 34px;
+}
+
+.stop--left .stop__text {
+  right: 0;
+  top: 40px;
+  transform: translateX(-56%);
+}
+
+.stop--right .stop__text {
+  left: 64px;
+  top: -26px;
+}
+
+.stop--above .stop__text {
+  left: -10px;
+  bottom: 36px;
+}
+
+.stop--side .stop__text {
+  left: 44px;
+  top: -14px;
+  width: min(62vw, 260px);
+}
+
+.stop__when {
+  margin: 0 0 10px;
+  font: 400 17px / 1.4 var(--sans);
+  color: var(--muted);
+}
+
+.stop__role {
+  margin: 0;
+  font: 700 clamp(22px, 2.3vw, 32px) / 1 var(--sans);
+  font-variation-settings: 'opsz' 96;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.stop__org {
+  margin: 10px 0 0;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 700px) {
+  .trail {
+    margin-top: 32px;
+  }
+  .stop__role {
+    font-size: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail__line path {
+    transition: none;
+  }
+  .stop {
+    transition: none;
+  }
+}
+
+/* ---------- motion: dropping title, block fade, hover scribble ---------- */
+
+.drop__word {
+  display: inline-block;
+}
+
+.drop:not(.is-on) .drop__word {
+  opacity: 0;
+}
+
+.drop.is-on .drop__word {
+  animation: drop 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-90%) rotate(-14deg);
+  }
+  45% {
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(4%) scaleY(0.92) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.blk {
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.blk:not(.is-on) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.entry__name {
+  position: relative;
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.entry__arrow {
+  display: inline-block;
+  color: var(--accent);
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.entry__name:hover .entry__arrow {
+  transform: translate(4px, -5px) rotate(8deg);
+}
+
+.scribble {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: -5px;
+  width: calc(100% + 4px);
+  height: 7px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.scribble path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.scribble {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.45s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+li:hover > .entry__name .scribble,
+.entry__name:focus-visible .scribble {
+  clip-path: inset(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop.is-on .drop__word {
+    animation: none;
+  }
+  .drop:not(.is-on) .drop__word,
+  .blk:not(.is-on) {
+    opacity: 1;
+    transform: none;
+  }
+}

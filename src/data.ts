@@ -16,6 +16,7 @@ export type ExperienceItem = {
   role: string
   org: string
   when: string
+  kind?: 'job' | 'edu'
 }
 
 export type ToolGroup = {
@@ -31,38 +32,6 @@ export const links = {
 }
 
 export const workGroups: WorkGroup[] = [
-  {
-    id: 'amnil',
-    label: 'at work',
-    note: 'company work',
-    items: [
-      {
-        title: 'building agents',
-        desc: 'multi-step agents in langgraph, from customer assistants to a decision agent that checks cases against policy rules.',
-        stack: 'langgraph · multi-agent',
-      },
-      {
-        title: 'rag, in production',
-        desc: 'retrieval microservices with a custom retriever, tuned for relevance.',
-        stack: 'rag · microservices',
-      },
-      {
-        title: 'multi-tenant architecture',
-        desc: 'one platform serving many clients, with isolated data and per-tenant configuration.',
-        stack: 'multi-tenant · microservices',
-      },
-      {
-        title: 'omnichannel chatbot',
-        desc: 'one RAG assistant answering customers across social channels.',
-        stack: 'omnichannel · rag',
-      },
-      {
-        title: 'botpress, node 12 → 24',
-        desc: 'moved our self-hosted botpress v12 from node 12 to node 24.',
-        stack: 'botpress v12 · node 24',
-      },
-    ],
-  },
   {
     id: 'own',
     label: 'on my own',
@@ -105,7 +74,7 @@ export const experience: ExperienceItem[] = [
   { role: 'associate software engineer', org: 'amnil technologies', when: 'dec 2024 – now' },
   { role: 'node.js trainee', org: 'amnil technologies', when: 'sep – nov 2024' },
   { role: 'frontend developer trainee', org: 'infinity infosys', when: 'oct 2023 – mar 2024' },
-  { role: 'bachelor in computer applications', org: 'prime college, tribhuvan university', when: '2022 – 2026' },
+  { role: 'bachelor in computer applications', org: 'prime college, tribhuvan university', when: '2022 – 2026', kind: 'edu' },
 ]
 
 export const tools: ToolGroup[] = [
