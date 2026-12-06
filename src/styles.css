@@ -954,3 +954,14 @@ li:hover > .entry__name .scribble,
     transform: none;
   }
 }
+
+.entry__desc a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color 0.2s ease;
+}
+
+.entry__desc a:hover {
+  color: var(--accent);
+}
