@@ -37,22 +37,23 @@ const wide: Layout = {
   place: ['above', 'right', 'below'],
 }
 
+// Short enough to fit on one phone screen, so the whole draw can be watched without scrolling.
 const narrow: Layout = {
   w: 400,
-  h: 1000,
+  h: 600,
   d: `M 430 -20
-      C 300 30, 90 40, 60 130
-      C 70 190, 20 222, 14 192
-      C 8 162, 50 150, 56 212
-      C 62 300, 50 380, 52 470
-      C 54 550, 20 586, 14 556
-      C 8 526, 50 514, 56 584
-      C 62 690, 40 780, 48 860
-      C 52 920, 50 960, 56 1020`,
+      C 300 20, 70 10, 60 70
+      C 70 120, 20 146, 14 122
+      C 8 98, 50 88, 56 140
+      C 62 200, 50 250, 52 300
+      C 54 350, 20 376, 14 352
+      C 8 328, 50 318, 56 370
+      C 62 440, 40 490, 48 530
+      C 52 560, 50 590, 56 640`,
   targets: [
-    [60, 130],
-    [52, 470],
-    [48, 860],
+    [60, 70],
+    [52, 300],
+    [48, 530],
   ],
   place: ['side', 'side', 'side'],
 }
@@ -75,7 +76,8 @@ type Sample = { x: number; y: number }
 /** How long one full draw takes, start to end. */
 const DRAW_MS = 3200
 
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+/** Sine in-out: starts and ends softly but never races in the middle, so the draw reads as one even stroke. */
+const ease = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2
 
 export function Journey({ steps }: { steps: ExperienceItem[] }) {
   const layout = useNarrow() ? narrow : wide
@@ -114,15 +116,15 @@ export function Journey({ steps }: { steps: ExperienceItem[] }) {
     const box = boxRef.current
     const path = pathRef.current
     if (!box || !path || !stops.length) return
+    const total = path.getTotalLength()
 
     const paint = (p: number) => {
       path.style.strokeDashoffset = String(1 - p)
-      const pts = samples.current
       const tip = tipRef.current
-      if (tip && pts.length) {
-        const pt = pts[Math.round(p * (pts.length - 1))]
-        tip.style.left = `${(pt.x / layout.w) * 100}%`
-        tip.style.top = `${(pt.y / layout.h) * 100}%`
+      if (tip) {
+        const pt = path.getPointAtLength(p * total)
+        const r = box.getBoundingClientRect()
+        tip.style.transform = `translate3d(${(pt.x / layout.w) * r.width}px, ${(pt.y / layout.h) * r.height}px, 0)`
         tip.style.opacity = p > 0.003 && p < 0.997 ? '1' : '0'
       }
       stops.forEach((s, i) => stopRefs.current[i]?.classList.toggle('is-reached', p >= s.at - 0.002))
@@ -153,7 +155,9 @@ export function Journey({ steps }: { steps: ExperienceItem[] }) {
           play()
         }
       },
-      { threshold: 0.25 },
+      // start once (nearly) the whole line is on screen, so the draw is seen from start to end;
+      // a line taller than the screen starts once it fills most of the screen
+      { threshold: Math.min(0.85, (window.innerHeight * 0.85) / Math.max(1, box.offsetHeight)) },
     )
     io.observe(box)
     return () => {
