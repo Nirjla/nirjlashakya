@@ -1,6 +1,6 @@
 # nirjalashakya.com.np
 
-Personal portfolio of Nirjala Shakya (Zala), software engineer / AI agents engineer in Kathmandu.
+Personal portfolio of Nirjala Shakya (Zala), software / AI agentic engineer in Kathmandu.
 
 ## Versions
 
