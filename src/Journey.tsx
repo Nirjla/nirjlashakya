@@ -88,6 +88,8 @@ export function Journey({ steps }: { steps: ExperienceItem[] }) {
   const samples = useRef<Sample[]>([])
   const played = useRef(false)
   const [stops, setStops] = useState<Stop[]>([])
+  /** drawing: the line has its own layer for the 3 s draw only. done: React owns the finished state. */
+  const [phase, setPhase] = useState<'idle' | 'drawing' | 'done'>('idle')
 
   useLayoutEffect(() => {
     const p = pathRef.current
@@ -133,6 +135,7 @@ export function Journey({ steps }: { steps: ExperienceItem[] }) {
     if (played.current || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
       played.current = true
       paint(1)
+      setPhase('done')
       return
     }
 
@@ -140,11 +143,13 @@ export function Journey({ steps }: { steps: ExperienceItem[] }) {
     let raf = 0
     const play = () => {
       played.current = true
+      setPhase('drawing')
       const t0 = performance.now()
       const frame = (t: number) => {
         const k = Math.min(1, (t - t0) / DRAW_MS)
         paint(ease(k))
         if (k < 1) raf = requestAnimationFrame(frame)
+        else setPhase('done')
       }
       raf = requestAnimationFrame(frame)
     }
@@ -164,16 +169,19 @@ export function Journey({ steps }: { steps: ExperienceItem[] }) {
       io.disconnect()
       cancelAnimationFrame(raf)
       // if this effect re-runs mid-draw (e.g. the layout switches), finish drawn rather than restart
-      if (played.current) paint(1)
+      if (played.current) {
+        paint(1)
+        setPhase('done')
+      }
     }
   }, [stops, layout])
 
   return (
-    <div ref={boxRef} className="trail" style={{ aspectRatio: `${layout.w} / ${layout.h}` }}>
+    <div ref={boxRef} className={`trail is-${phase}`} style={{ aspectRatio: `${layout.w} / ${layout.h}` }}>
       <svg className="trail__line" viewBox={`0 0 ${layout.w} ${layout.h}`} aria-hidden="true" preserveAspectRatio="none">
         <path ref={pathRef} d={layout.d} pathLength={1} />
       </svg>
-      <span ref={tipRef} className="trail__tip" aria-hidden="true" />
+      {phase !== 'done' && <span ref={tipRef} className="trail__tip" aria-hidden="true" />}
       <ol className="trail__stops">
         {steps.map((e, i) => {
           const s = stops[i]
@@ -185,7 +193,7 @@ export function Journey({ steps }: { steps: ExperienceItem[] }) {
               ref={(el) => {
                 stopRefs.current[i] = el
               }}
-              className={`stop stop--${layout.place[i] ?? 'below'}${now ? ' is-now' : ''}`}
+              className={`stop stop--${layout.place[i] ?? 'below'}${now ? ' is-now' : ''}${phase === 'done' ? ' is-reached' : ''}`}
               style={{ left: `${(s.x / layout.w) * 100}%`, top: `${(s.y / layout.h) * 100}%` }}
             >
               <span className="stop__dot" aria-hidden="true" />
