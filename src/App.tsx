@@ -83,7 +83,7 @@ function Hero() {
         <p className="hero__time">it's {time} in kathmandu</p>
         <div className="hero__intro">
           <h1 className="hero__lede">
-            nirjala shakya, software engineer / ai agents engineer. i build with LLMs: retrieval, agents, and the
+            nirjala shakya, software / ai agentic engineer. i build with LLMs: retrieval, agents, and the
             backend underneath.
           </h1>
           <nav className="hero__links" aria-label="Primary">
