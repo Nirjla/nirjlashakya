@@ -70,76 +70,107 @@ function useNarrow() {
 }
 
 type Stop = { x: number; y: number; at: number }
+type Sample = { x: number; y: number }
+
+/**
+ * Scroll progress through the trail: 0 when its top reaches 85% of the viewport,
+ * 1 when its bottom reaches 70%. The line, the pen tip and the stops all read this one number.
+ */
+function progressOf(el: HTMLElement) {
+  const r = el.getBoundingClientRect()
+  const vh = window.innerHeight
+  const start = vh * 0.85
+  const span = r.height + vh * 0.15
+  return Math.min(1, Math.max(0, (start - r.top) / span))
+}
 
 export function Journey({ steps }: { steps: ExperienceItem[] }) {
   const layout = useNarrow() ? narrow : wide
   const pathRef = useRef<SVGPathElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
+  const tipRef = useRef<HTMLSpanElement>(null)
+  const stopRefs = useRef<(HTMLLIElement | null)[]>([])
+  const samples = useRef<Sample[]>([])
   const [stops, setStops] = useState<Stop[]>([])
-  const [len, setLen] = useState(0)
-  const [drawn, setDrawn] = useState(false)
 
   useLayoutEffect(() => {
     const p = pathRef.current
     if (!p) return
     const total = p.getTotalLength()
-    const samples = Array.from({ length: 600 }, (_, i) => {
+    const pts = Array.from({ length: 600 }, (_, i) => {
       const l = (i / 599) * total
       const pt = p.getPointAtLength(l)
       return { x: pt.x, y: pt.y, l }
     })
+    samples.current = pts
     const nearest = ([tx, ty]: [number, number]) =>
-      samples.reduce((a, b) => ((b.x - tx) ** 2 + (b.y - ty) ** 2 < (a.x - tx) ** 2 + (a.y - ty) ** 2 ? b : a))
-    const list = steps.map((_, i) => {
-      const target = layout.targets[i]
-      const s = target ? nearest(target) : samples[Math.round(((i + 1) / (steps.length + 1)) * 599)]
-      return { x: s.x, y: s.y, at: s.l / total }
-    })
-    setLen(total)
-    setStops(list)
+      pts.reduce((a, b) => ((b.x - tx) ** 2 + (b.y - ty) ** 2 < (a.x - tx) ** 2 + (a.y - ty) ** 2 ? b : a))
+    setStops(
+      steps.map((_, i) => {
+        const target = layout.targets[i]
+        const s = target ? nearest(target) : pts[Math.round(((i + 1) / (steps.length + 1)) * 599)]
+        return { x: s.x, y: s.y, at: s.l / total }
+      }),
+    )
   }, [layout, steps])
 
+  // Draw the line with the scroll: one rAF-throttled handler sets the dash, moves the tip and reaches stops.
   useEffect(() => {
-    const el = boxRef.current
-    if (!el) return
-    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setDrawn(true)
-      return
+    const box = boxRef.current
+    const path = pathRef.current
+    if (!box || !path || !stops.length) return
+    path.style.strokeDasharray = '1'
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    let raf = 0
+    const paint = () => {
+      raf = 0
+      const p = still ? 1 : progressOf(box)
+      path.style.strokeDashoffset = String(1 - p)
+      const pts = samples.current
+      const tip = tipRef.current
+      if (tip && pts.length) {
+        const pt = pts[Math.round(p * (pts.length - 1))]
+        tip.style.left = `${(pt.x / layout.w) * 100}%`
+        tip.style.top = `${(pt.y / layout.h) * 100}%`
+        tip.style.opacity = p > 0.003 && p < 0.997 ? '1' : '0'
+      }
+      stops.forEach((s, i) => stopRefs.current[i]?.classList.toggle('is-reached', p >= s.at - 0.002))
     }
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setDrawn(true)
-          io.disconnect()
-        }
-      },
-      { rootMargin: '0px 0px -20% 0px' },
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(paint)
+    }
+    paint()
+    if (still) return
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      cancelAnimationFrame(raf)
+    }
+  }, [stops, layout])
 
   return (
-    <div
-      ref={boxRef}
-      className={drawn ? 'trail is-drawn' : 'trail'}
-      style={{ aspectRatio: `${layout.w} / ${layout.h}` }}
-    >
+    <div ref={boxRef} className="trail" style={{ aspectRatio: `${layout.w} / ${layout.h}` }}>
       <svg className="trail__line" viewBox={`0 0 ${layout.w} ${layout.h}`} aria-hidden="true" preserveAspectRatio="none">
-        <path ref={pathRef} d={layout.d} style={{ strokeDasharray: len || undefined, strokeDashoffset: drawn ? 0 : len || undefined }} />
+        <path ref={pathRef} d={layout.d} pathLength={1} />
       </svg>
+      <span ref={tipRef} className="trail__tip" aria-hidden="true" />
       <ol className="trail__stops">
         {steps.map((e, i) => {
           const s = stops[i]
           if (!s) return null
           const now = e.when.endsWith('now')
-          const style = {
-            left: `${(s.x / layout.w) * 100}%`,
-            top: `${(s.y / layout.h) * 100}%`,
-            transitionDelay: `${0.2 + s.at * 2.4}s`,
-          }
           return (
-            <li key={e.role + e.when} className={`stop stop--${layout.place[i] ?? 'below'}${now ? ' is-now' : ''}`} style={style}>
+            <li
+              key={e.role + e.when}
+              ref={(el) => {
+                stopRefs.current[i] = el
+              }}
+              className={`stop stop--${layout.place[i] ?? 'below'}${now ? ' is-now' : ''}`}
+              style={{ left: `${(s.x / layout.w) * 100}%`, top: `${(s.y / layout.h) * 100}%` }}
+            >
               <span className="stop__dot" aria-hidden="true" />
               <div className="stop__text">
                 <p className="stop__when">
