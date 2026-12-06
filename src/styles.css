@@ -538,10 +538,6 @@ a:hover {
 
 /* ---------- index sheet: journey, projects, tools ---------- */
 
-:root {
-  --mono: 'Martian Mono', ui-monospace, monospace;
-}
-
 .sheet {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -572,14 +568,10 @@ a:hover {
 }
 
 .blk__body {
-  padding-top: 3px;
-  font-family: var(--mono);
-  font-weight: 300;
-  font-stretch: 87.5%;
-  font-size: 13.5px;
-  line-height: 1.55;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
+  padding-top: 2px;
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.45;
   color: var(--ink);
 }
 
@@ -792,10 +784,7 @@ a.entry__name:hover {
 
 .stop__when {
   margin: 0 0 10px;
-  font: 300 12.5px / 1.4 var(--mono);
-  font-stretch: 87.5%;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font: 400 17px / 1.4 var(--sans);
   color: var(--muted);
 }
 
@@ -834,7 +823,7 @@ a.entry__name:hover {
   }
 }
 
-/* ---------- playful: dropping title, hopping labels, typed lines, scribbles ---------- */
+/* ---------- motion: dropping title, block fade, hover scribble ---------- */
 
 .drop__word {
   display: inline-block;
@@ -865,76 +854,21 @@ a.entry__name:hover {
   }
 }
 
-.blk__label span {
-  display: inline-block;
+.blk {
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.blk.is-on .blk__label span {
-  animation: hop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both;
-  animation-delay: calc(var(--i) * 35ms);
-}
-
-.blk:hover .blk__label span {
-  animation: hop-again 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both;
-  animation-delay: calc(var(--i) * 35ms);
-}
-
-@keyframes hop {
-  0% {
-    transform: translateY(40%) rotate(-8deg);
-    opacity: 0;
-  }
-  60% {
-    transform: translateY(-22%) rotate(4deg);
-    opacity: 1;
-  }
-  100% {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-@keyframes hop-again {
-  0%,
-  100% {
-    transform: none;
-  }
-  45% {
-    transform: translateY(-24%) rotate(-5deg);
-  }
-}
-
-.blk:not(.is-on) .blk__label span {
+.blk:not(.is-on) {
   opacity: 0;
-}
-
-.type {
-  position: relative;
-}
-
-.type__rest {
-  color: transparent;
-}
-
-.caret {
-  display: inline-block;
-  width: 0;
-  position: relative;
-}
-
-.caret::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -0.15em;
-  width: 0.6em;
-  height: 1.1em;
-  background: var(--accent);
+  transform: translateY(14px);
 }
 
 .entry__name {
   position: relative;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
+  font-weight: 500;
 }
 
 .entry__arrow {
@@ -977,13 +911,12 @@ li:hover > .entry__name .scribble,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drop.is-on .drop__word,
-  .blk.is-on .blk__label span,
-  .blk:hover .blk__label span {
+  .drop.is-on .drop__word {
     animation: none;
   }
   .drop:not(.is-on) .drop__word,
-  .blk:not(.is-on) .blk__label span {
+  .blk:not(.is-on) {
     opacity: 1;
+    transform: none;
   }
 }

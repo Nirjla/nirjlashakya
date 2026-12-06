@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { email, links, type ExperienceItem, type ToolGroup, type WorkGroup } from './data'
 import { useContent } from './useContent'
 import { Journey } from './Journey'
-import { Block, DropTitle, Scribble, Type } from './Playful'
+import { Block, DropTitle, Scribble } from './Playful'
 
 function useKathmanduTime() {
   const format = () =>
@@ -129,23 +129,22 @@ function Hero() {
 function Projects({ group }: { group: WorkGroup }) {
   return (
     <ul className="entries">
-      {group.items.map((item, i) => {
-        const d = i * 0.5
+      {group.items.map((item) => {
         return (
           <li key={item.title}>
             {item.link ? (
               <a className="entry__name" href={item.link} target="_blank" rel="noreferrer">
-                <Type text={item.title} delay={d} /> <span className="entry__arrow" aria-hidden="true">↗</span>
+                <span>{item.title}</span> <span className="entry__arrow" aria-hidden="true">↗</span>
                 <Scribble />
               </a>
             ) : (
               <span className="entry__name">
-                <Type text={item.title} delay={d} />
+                <span>{item.title}</span>
                 <Scribble />
               </span>
             )}
-            <Type className="entry__desc" text={item.desc} delay={d + 0.15} />
-            <Type className="dim" text={item.stack} delay={d + 0.3} />
+            <span className="entry__desc">{item.desc}</span>
+            <span className="dim">{item.stack}</span>
           </li>
         )
       })}
@@ -197,9 +196,9 @@ function Work({ workGroups, experience, tools }: { workGroups: WorkGroup[]; expe
               <ul className="entries">
                 {edu.map((e) => (
                   <li key={e.role}>
-                    <Type className="dim" text={e.when} />
-                    <Type text={e.role} delay={0.15} />
-                    <Type className="dim" text={e.org} delay={0.3} />
+                    <span className="dim">{e.when}</span>
+                    <span>{e.role}</span>
+                    <span className="dim">{e.org}</span>
                   </li>
                 ))}
               </ul>
@@ -217,11 +216,11 @@ function Work({ workGroups, experience, tools }: { workGroups: WorkGroup[]; expe
             {tools.length > 0 && (
               <Block label="tools">
                 <ul className="toolset">
-                  {tools.map((t, i) => (
+                  {tools.map((t) => (
                     <li key={t.label}>
-                      <Type className="dim" text={t.label} delay={i * 0.2} />
-                      {t.items.split(' · ').map((x, j) => (
-                        <Type key={x} text={x} delay={i * 0.2 + (j + 1) * 0.12} />
+                      <span className="dim">{t.label}</span>
+                      {t.items.split(' · ').map((x) => (
+                        <span key={x}>{x}</span>
                       ))}
                     </li>
                   ))}

@@ -1,6 +1,4 @@
-import { Fragment, createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-
-const reduced = () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 
 /** True once the element has scrolled into view; stays true. */
 function useInView<T extends Element>(margin = '0px 0px -12% 0px') {
@@ -28,59 +26,14 @@ function useInView<T extends Element>(margin = '0px 0px -12% 0px') {
   return [ref, on] as const
 }
 
-const InView = createContext(true)
-
-/** A label on the left, typed lines on the right. The label's letters hop when it arrives and on hover. */
+/** A label on the left, lines on the right. Fades in once when it scrolls into view. */
 export function Block({ label, children }: { label: string; children: ReactNode }) {
   const [ref, on] = useInView<HTMLDivElement>()
   return (
     <div ref={ref} className={on ? 'blk is-on' : 'blk'}>
-      <h3 className="blk__label" aria-label={label}>
-        {[...label].map((ch, i) => (
-          <span key={i} aria-hidden="true" style={{ ['--i' as string]: i }}>
-            {ch === ' ' ? ' ' : ch}
-          </span>
-        ))}
-      </h3>
-      <InView.Provider value={on}>
-        <div className="blk__body">{children}</div>
-      </InView.Provider>
+      <h3 className="blk__label">{label}</h3>
+      <div className="blk__body">{children}</div>
     </div>
-  )
-}
-
-/**
- * Types its text out once its block is in view. The untyped rest stays in the layout, transparent,
- * so nothing reflows while it types, and screen readers always get the whole string.
- */
-export function Type({ text, delay = 0, className }: { text: string; delay?: number; className?: string }) {
-  const on = useContext(InView)
-  const [n, setN] = useState(0)
-
-  useEffect(() => {
-    if (!on) return
-    if (reduced()) {
-      setN(text.length)
-      return
-    }
-    let raf = 0
-    const start = performance.now() + delay * 1000
-    const tick = (t: number) => {
-      const k = Math.max(0, Math.min(text.length, Math.floor((t - start) / 16)))
-      setN(k)
-      if (k < text.length) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [on, text, delay])
-
-  const typing = on && n > 0 && n < text.length
-  return (
-    <span className={className ? `type ${className}` : 'type'}>
-      {text.slice(0, n)}
-      {typing && <span className="caret" aria-hidden="true" />}
-      <span className="type__rest">{text.slice(n)}</span>
-    </span>
   )
 }
 
