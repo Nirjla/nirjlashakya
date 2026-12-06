@@ -72,17 +72,10 @@ function useNarrow() {
 type Stop = { x: number; y: number; at: number }
 type Sample = { x: number; y: number }
 
-/**
- * Scroll progress through the trail: 0 when its top reaches 85% of the viewport,
- * 1 when its bottom reaches 70%. The line, the pen tip and the stops all read this one number.
- */
-function progressOf(el: HTMLElement) {
-  const r = el.getBoundingClientRect()
-  const vh = window.innerHeight
-  const start = vh * 0.85
-  const span = r.height + vh * 0.15
-  return Math.min(1, Math.max(0, (start - r.top) / span))
-}
+/** How long one full draw takes, start to end. */
+const DRAW_MS = 3200
+
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 
 export function Journey({ steps }: { steps: ExperienceItem[] }) {
   const layout = useNarrow() ? narrow : wide
@@ -91,6 +84,7 @@ export function Journey({ steps }: { steps: ExperienceItem[] }) {
   const tipRef = useRef<HTMLSpanElement>(null)
   const stopRefs = useRef<(HTMLLIElement | null)[]>([])
   const samples = useRef<Sample[]>([])
+  const played = useRef(false)
   const [stops, setStops] = useState<Stop[]>([])
 
   useLayoutEffect(() => {
@@ -114,18 +108,14 @@ export function Journey({ steps }: { steps: ExperienceItem[] }) {
     )
   }, [layout, steps])
 
-  // Draw the line with the scroll: one rAF-throttled handler sets the dash, moves the tip and reaches stops.
+  // Draw the line once per page load, from start to end, as soon as it is in view.
+  // The line, the pen tip and the stops all read one progress value, so they move together.
   useEffect(() => {
     const box = boxRef.current
     const path = pathRef.current
     if (!box || !path || !stops.length) return
-    path.style.strokeDasharray = '1'
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    let raf = 0
-    const paint = () => {
-      raf = 0
-      const p = still ? 1 : progressOf(box)
+    const paint = (p: number) => {
       path.style.strokeDashoffset = String(1 - p)
       const pts = samples.current
       const tip = tipRef.current
@@ -137,17 +127,40 @@ export function Journey({ steps }: { steps: ExperienceItem[] }) {
       }
       stops.forEach((s, i) => stopRefs.current[i]?.classList.toggle('is-reached', p >= s.at - 0.002))
     }
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(paint)
+
+    if (played.current || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      played.current = true
+      paint(1)
+      return
     }
-    paint()
-    if (still) return
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+
+    paint(0)
+    let raf = 0
+    const play = () => {
+      played.current = true
+      const t0 = performance.now()
+      const frame = (t: number) => {
+        const k = Math.min(1, (t - t0) / DRAW_MS)
+        paint(ease(k))
+        if (k < 1) raf = requestAnimationFrame(frame)
+      }
+      raf = requestAnimationFrame(frame)
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          io.disconnect()
+          play()
+        }
+      },
+      { threshold: 0.25 },
+    )
+    io.observe(box)
     return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      io.disconnect()
       cancelAnimationFrame(raf)
+      // if this effect re-runs mid-draw (e.g. the layout switches), finish drawn rather than restart
+      if (played.current) paint(1)
     }
   }, [stops, layout])
 
