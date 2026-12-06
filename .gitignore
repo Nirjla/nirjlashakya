@@ -32,3 +32,4 @@ dist-ssr
 *.sln
 *.sw?
 >>>>>>> 96eebe918f7916e4e0d54668be16c0fe94fa714b
+.superpowers/
