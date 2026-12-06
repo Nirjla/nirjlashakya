@@ -16,6 +16,7 @@ export type ExperienceItem = {
   role: string
   org: string
   when: string
+  kind?: 'job' | 'edu'
 }
 
 export type ToolGroup = {
@@ -105,7 +106,7 @@ export const experience: ExperienceItem[] = [
   { role: 'associate software engineer', org: 'amnil technologies', when: 'dec 2024 – now' },
   { role: 'node.js trainee', org: 'amnil technologies', when: 'sep – nov 2024' },
   { role: 'frontend developer trainee', org: 'infinity infosys', when: 'oct 2023 – mar 2024' },
-  { role: 'bachelor in computer applications', org: 'prime college, tribhuvan university', when: '2022 – 2026' },
+  { role: 'bachelor in computer applications', org: 'prime college, tribhuvan university', when: '2022 – 2026', kind: 'edu' },
 ]
 
 export const tools: ToolGroup[] = [

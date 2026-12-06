@@ -63,6 +63,7 @@ async function load(): Promise<Content | null> {
         role: lower(e.degree).replace(/^bachelors in/, 'bachelor in'),
         org: [lower(e.college), lower(e.university)].filter(Boolean).join(', '),
         when: range(e.join_date, e.end_date, true),
+        kind: 'edu' as const,
       })),
     ],
   }

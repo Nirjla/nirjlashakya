@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { email, links, type ExperienceItem, type ToolGroup, type WorkGroup } from './data'
 import { useContent } from './useContent'
 
@@ -124,24 +124,59 @@ function Hero() {
   )
 }
 
-function Work({ workGroups }: { workGroups: WorkGroup[] }) {
-  const [tab, setTab] = useState(workGroups[0]?.id ?? '')
-  const [open, setOpen] = useState<number | null>(null)
-  const baseId = useId()
-  const group = workGroups.find((g) => g.id === tab) ?? workGroups[0]
+function Block({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="blk reveal">
+      <h3 className="blk__label">{label}</h3>
+      <div className="blk__body">{children}</div>
+    </div>
+  )
+}
 
-  const select = (id: string) => {
-    setTab(id)
-    setOpen(null)
-  }
+function Journey({ steps }: { steps: ExperienceItem[] }) {
+  return (
+    <ol className="journey">
+      {steps.map((e, i) => {
+        const now = e.when.endsWith('now')
+        return (
+          <li key={e.role + e.when} className={now ? 'journey__step is-now' : 'journey__step'} style={{ transitionDelay: `${i * 0.08}s` }}>
+            <span className="dim">
+              {now ? e.when.replace(/now$/, '') : e.when}
+              {now && <span className="now">now</span>}
+            </span>
+            <span>{e.role}</span>
+            <span className="dim">{e.org}</span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
 
-  const onTabKey = (e: React.KeyboardEvent, index: number) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
-    e.preventDefault()
-    const next = (index + (e.key === 'ArrowRight' ? 1 : -1) + workGroups.length) % workGroups.length
-    select(workGroups[next].id)
-    document.getElementById(`${baseId}-tab-${workGroups[next].id}`)?.focus()
-  }
+function Projects({ group }: { group: WorkGroup }) {
+  return (
+    <ul className="entries">
+      {group.items.map((item) => (
+        <li key={item.title}>
+          {item.link ? (
+            <a className="entry__name" href={item.link} target="_blank" rel="noreferrer">
+              {item.title} <span aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            <span className="entry__name">{item.title}</span>
+          )}
+          <span className="entry__desc">{item.desc}</span>
+          <span className="dim">{item.stack}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Work({ workGroups, experience, tools }: { workGroups: WorkGroup[]; experience: ExperienceItem[]; tools: ToolGroup[] }) {
+  const jobs = experience.filter((e) => e.kind !== 'edu').reverse()
+  const edu = experience.filter((e) => e.kind === 'edu')
+  const showcase = workGroups.filter((g) => g.id !== 'amnil' && g.items.length)
 
   return (
     <section id="work" className="wrap section">
@@ -155,103 +190,48 @@ function Work({ workGroups }: { workGroups: WorkGroup[] }) {
         </h2>
       </div>
 
-      <div role="tablist" aria-label="Work groups" className="tabs">
-        {workGroups.map((g, i) => (
-          <button
-            key={g.id}
-            id={`${baseId}-tab-${g.id}`}
-            role="tab"
-            aria-selected={g.id === tab}
-            aria-controls={`${baseId}-panel`}
-            tabIndex={g.id === tab ? 0 : -1}
-            className="tab"
-            onClick={() => select(g.id)}
-            onKeyDown={(e) => onTabKey(e, i)}
-          >
-            {g.label}
-          </button>
-        ))}
-      </div>
-
-      <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${tab}`} key={tab}>
-        <p className="label work__note">{group.note}</p>
-        <ul className="work__list">
-          {group.items.map((item, i) => {
-            const isOpen = open === i
-            const descId = `${baseId}-${tab}-${i}`
-            return (
-              <li key={item.title} className="item" style={{ animationDelay: `${i * 0.05}s` }}>
-                <button
-                  className="row"
-                  aria-expanded={isOpen}
-                  aria-controls={descId}
-                  onClick={() => setOpen(isOpen ? null : i)}
-                >
-                  <span className="row__title">{item.title}</span>
-                  <span className="row__stack">{item.stack}</span>
-                  <span className="row__sign" aria-hidden="true" style={{ transform: isOpen ? 'rotate(45deg)' : 'none' }}>
-                    +
-                  </span>
-                </button>
-                <div className="row__panel" data-open={isOpen} inert={!isOpen}>
-                  <p id={descId} className="row__desc">
-                    {item.desc}
-                    {item.link && (
-                      <>
-                        {' '}
-                        <a href={item.link} target="_blank" rel="noreferrer">
-                          {item.link.includes('github.com') ? 'view code ↗' : 'visit site ↗'}
-                        </a>
-                      </>
-                    )}
-                  </p>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-    </section>
-  )
-}
-
-function Tools({ tools }: { tools: ToolGroup[] }) {
-  if (!tools.length) return null
-  return (
-    <section className="wrap section section--tight" aria-labelledby="tools-label">
-      <div className="exp">
-        <h2 id="tools-label" className="label exp__label">
-          tools
-        </h2>
-        <ul className="exp__list">
-          {tools.map((t) => (
-            <li key={t.label} className="tools__row reveal">
-              <span className="exp__when tools__label">{t.label}</span>
-              <span>{t.items}</span>
-            </li>
+      <div className="sheet">
+        <div className="sheet__col">
+          <Block label="journey">
+            <Journey steps={jobs} />
+          </Block>
+          {edu.length > 0 && (
+            <Block label="education">
+              <ul className="entries">
+                {edu.map((e) => (
+                  <li key={e.role}>
+                    <span className="dim">{e.when}</span>
+                    <span>{e.role}</span>
+                    <span className="dim">{e.org}</span>
+                  </li>
+                ))}
+              </ul>
+            </Block>
+          )}
+        </div>
+        <div className="sheet__col">
+          {showcase.map((g) => (
+            <Block key={g.id} label={g.label}>
+              <Projects group={g} />
+            </Block>
           ))}
-        </ul>
-      </div>
-    </section>
-  )
-}
-
-function Experience({ experience }: { experience: ExperienceItem[] }) {
-  return (
-    <section className="wrap section section--tight" aria-labelledby="exp-label">
-      <div className="exp">
-        <h2 id="exp-label" className="label exp__label">
-          experience
-        </h2>
-        <ul className="exp__list">
-          {experience.map((e) => (
-            <li key={e.role + e.when} className="exp__row reveal">
-              <span>{e.role}</span>
-              <span className="exp__org">{e.org}</span>
-              <span className="exp__when">{e.when}</span>
-            </li>
-          ))}
-        </ul>
+        </div>
+        <div className="sheet__wide">
+            {tools.length > 0 && (
+              <Block label="tools">
+                <ul className="toolset">
+                  {tools.map((t) => (
+                    <li key={t.label}>
+                      <span className="dim">{t.label}</span>
+                      {t.items.split(' · ').map((x) => (
+                        <span key={x}>{x}</span>
+                      ))}
+                    </li>
+                  ))}
+                </ul>
+              </Block>
+            )}
+        </div>
       </div>
     </section>
   )
@@ -291,9 +271,7 @@ export default function App() {
       <Filters />
       <Hero />
       <main>
-        {groups.length > 0 && <Work workGroups={groups} />}
-        <Experience experience={experience} />
-        <Tools tools={tools} />
+        <Work workGroups={groups} experience={experience} tools={tools} />
       </main>
       <Contact />
     </div>
