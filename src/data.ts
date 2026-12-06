@@ -111,6 +111,6 @@ export const experience: ExperienceItem[] = [
 export const tools: ToolGroup[] = [
   { label: 'languages', items: 'typescript · javascript · python' },
   { label: 'ai', items: 'langchain · langgraph · rag · openai · anthropic · gemini' },
-  { label: 'backend', items: 'node · nestjs · express · fastapi · postgres · redis' },
-  { label: 'infra', items: 'docker · jenkins · github actions · supabase' },
+  { label: 'backend', items: 'node · nestjs · express · fastapi · postgres · supabase · redis' },
+  { label: 'infra', items: 'docker · jenkins · github actions' },
 ]
