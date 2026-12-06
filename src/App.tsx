@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { email, links, type ExperienceItem, type ToolGroup, type WorkGroup } from './data'
 import { useContent } from './useContent'
+import { Journey } from './Journey'
 
 function useKathmanduTime() {
   const format = () =>
@@ -133,26 +134,6 @@ function Block({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function Journey({ steps }: { steps: ExperienceItem[] }) {
-  return (
-    <ol className="journey">
-      {steps.map((e, i) => {
-        const now = e.when.endsWith('now')
-        return (
-          <li key={e.role + e.when} className={now ? 'journey__step is-now' : 'journey__step'} style={{ transitionDelay: `${i * 0.08}s` }}>
-            <span className="dim">
-              {now ? e.when.replace(/now$/, '') : e.when}
-              {now && <span className="now">now</span>}
-            </span>
-            <span>{e.role}</span>
-            <span className="dim">{e.org}</span>
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
-
 function Projects({ group }: { group: WorkGroup }) {
   return (
     <ul className="entries">
@@ -173,8 +154,23 @@ function Projects({ group }: { group: WorkGroup }) {
   )
 }
 
-function Work({ workGroups, experience, tools }: { workGroups: WorkGroup[]; experience: ExperienceItem[]; tools: ToolGroup[] }) {
+function JourneySection({ experience }: { experience: ExperienceItem[] }) {
   const jobs = experience.filter((e) => e.kind !== 'edu').reverse()
+  if (!jobs.length) return null
+  return (
+    <section id="journey" className="wrap section journey-band" aria-labelledby="journey-title">
+      <h2 id="journey-title" className="ink work__title">
+        how i got{' '}
+        <span className="bounce" style={{ transform: 'translateY(10%) rotate(-3deg)', fontWeight: 700 }}>
+          here
+        </span>
+      </h2>
+      <Journey steps={jobs} />
+    </section>
+  )
+}
+
+function Work({ workGroups, experience, tools }: { workGroups: WorkGroup[]; experience: ExperienceItem[]; tools: ToolGroup[] }) {
   const edu = experience.filter((e) => e.kind === 'edu')
   const showcase = workGroups.filter((g) => g.id !== 'amnil' && g.items.length)
 
@@ -192,9 +188,11 @@ function Work({ workGroups, experience, tools }: { workGroups: WorkGroup[]; expe
 
       <div className="sheet">
         <div className="sheet__col">
-          <Block label="journey">
-            <Journey steps={jobs} />
-          </Block>
+          {showcase.slice(0, 1).map((g) => (
+            <Block key={g.id} label={g.label}>
+              <Projects group={g} />
+            </Block>
+          ))}
           {edu.length > 0 && (
             <Block label="education">
               <ul className="entries">
@@ -210,7 +208,7 @@ function Work({ workGroups, experience, tools }: { workGroups: WorkGroup[]; expe
           )}
         </div>
         <div className="sheet__col">
-          {showcase.map((g) => (
+          {showcase.slice(1).map((g) => (
             <Block key={g.id} label={g.label}>
               <Projects group={g} />
             </Block>
@@ -271,6 +269,7 @@ export default function App() {
       <Filters />
       <Hero />
       <main>
+        <JourneySection experience={experience} />
         <Work workGroups={groups} experience={experience} tools={tools} />
       </main>
       <Contact />

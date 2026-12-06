@@ -591,8 +591,7 @@ a:hover {
   color: var(--accent);
 }
 
-.entries,
-.journey {
+.entries {
   display: grid;
   gap: 22px;
   margin: 0;
@@ -604,58 +603,8 @@ a:hover {
   gap: 12px;
 }
 
-.entries li,
-.journey li {
+.entries li {
   display: grid;
-}
-
-/* journey: one hairline through every step, the current one inked in */
-.journey {
-  position: relative;
-  padding-left: 26px;
-}
-
-.journey::before {
-  content: '';
-  position: absolute;
-  left: 4px;
-  top: 7px;
-  bottom: 52px;
-  border-left: 1px solid var(--ink);
-}
-
-.journey__step {
-  position: relative;
-}
-
-.journey__step::before {
-  content: '';
-  position: absolute;
-  left: -26px;
-  top: 4px;
-  width: 9px;
-  height: 9px;
-  border: 1px solid var(--ink);
-  border-radius: 50%;
-  background: var(--paper);
-}
-
-.journey__step.is-now::before {
-  background: var(--accent);
-  border-color: var(--accent);
-  box-shadow: 0 0 0 0 rgb(123 30 30 / 0.35);
-  animation: beacon 2.4s ease-out infinite;
-}
-
-.journey__step.is-now > span:nth-child(2) {
-  font-weight: 400;
-}
-
-@keyframes beacon {
-  70%,
-  100% {
-    box-shadow: 0 0 0 9px rgb(123 30 30 / 0);
-  }
 }
 
 .entry__name {
@@ -702,11 +651,6 @@ a.entry__name:hover span {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .journey__step.is-now::before {
-    animation: none;
-  }
-}
 
 .sheet__wide {
   grid-column: 1 / -1;
@@ -753,5 +697,162 @@ a.entry__name:hover span {
   .toolset {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px 24px;
+  }
+}
+
+/* ---------- journey: one looping ink line ---------- */
+
+.journey-band {
+  padding-bottom: 40px;
+}
+
+.journey-band + .section {
+  padding-top: 100px;
+}
+
+.trail {
+  position: relative;
+  width: 100%;
+  margin-top: 48px;
+}
+
+.trail__line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.trail__line path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-dashoffset 2.8s cubic-bezier(0.55, 0.05, 0.25, 1);
+}
+
+.trail__stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.is-drawn .stop {
+  opacity: 1;
+}
+
+.stop__dot {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 5px var(--paper);
+}
+
+.stop.is-now .stop__dot {
+  background: var(--accent);
+  animation: beacon 2.4s ease-out 3s infinite;
+}
+
+@keyframes beacon {
+  0% {
+    box-shadow:
+      0 0 0 5px var(--paper),
+      0 0 0 5px rgb(123 30 30 / 0.4);
+  }
+  70%,
+  100% {
+    box-shadow:
+      0 0 0 5px var(--paper),
+      0 0 0 18px rgb(123 30 30 / 0);
+  }
+}
+
+.stop__text {
+  position: absolute;
+  width: clamp(220px, 24vw, 330px);
+}
+
+.stop--below .stop__text {
+  left: -10px;
+  top: 34px;
+}
+
+.stop--left .stop__text {
+  right: 0;
+  top: 40px;
+  transform: translateX(-56%);
+}
+
+.stop--right .stop__text {
+  left: 64px;
+  top: -26px;
+}
+
+.stop--above .stop__text {
+  left: -10px;
+  bottom: 36px;
+}
+
+.stop--side .stop__text {
+  left: 44px;
+  top: -14px;
+  width: min(62vw, 260px);
+}
+
+.stop__when {
+  margin: 0 0 10px;
+  font: 300 12.5px / 1.4 var(--mono);
+  font-stretch: 87.5%;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stop__role {
+  margin: 0;
+  font: 700 clamp(22px, 2.3vw, 32px) / 1 var(--sans);
+  font-variation-settings: 'opsz' 96;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.stop__org {
+  margin: 10px 0 0;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 700px) {
+  .trail {
+    margin-top: 32px;
+  }
+  .stop__role {
+    font-size: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail__line path {
+    transition: none;
+  }
+  .stop {
+    transition: none;
   }
 }
