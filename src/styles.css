@@ -614,19 +614,11 @@ a:hover {
   text-decoration: none;
 }
 
-a.entry__name span {
-  display: inline-block;
-  color: var(--accent);
-  transition: transform 0.25s ease;
-}
 
 a.entry__name:hover {
   color: var(--accent);
 }
 
-a.entry__name:hover span {
-  transform: translate(3px, -3px);
-}
 
 .entry__desc {
   max-width: 46ch;
@@ -764,21 +756,6 @@ a.entry__name:hover span {
 
 .stop.is-now .stop__dot {
   background: var(--accent);
-  animation: beacon 2.4s ease-out 3s infinite;
-}
-
-@keyframes beacon {
-  0% {
-    box-shadow:
-      0 0 0 5px var(--paper),
-      0 0 0 5px rgb(123 30 30 / 0.4);
-  }
-  70%,
-  100% {
-    box-shadow:
-      0 0 0 5px var(--paper),
-      0 0 0 18px rgb(123 30 30 / 0);
-  }
 }
 
 .stop__text {
@@ -854,5 +831,159 @@ a.entry__name:hover span {
   }
   .stop {
     transition: none;
+  }
+}
+
+/* ---------- playful: dropping title, hopping labels, typed lines, scribbles ---------- */
+
+.drop__word {
+  display: inline-block;
+}
+
+.drop:not(.is-on) .drop__word {
+  opacity: 0;
+}
+
+.drop.is-on .drop__word {
+  animation: drop 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-90%) rotate(-14deg);
+  }
+  45% {
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(4%) scaleY(0.92) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.blk__label span {
+  display: inline-block;
+}
+
+.blk.is-on .blk__label span {
+  animation: hop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: calc(var(--i) * 35ms);
+}
+
+.blk:hover .blk__label span {
+  animation: hop-again 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: calc(var(--i) * 35ms);
+}
+
+@keyframes hop {
+  0% {
+    transform: translateY(40%) rotate(-8deg);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(-22%) rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes hop-again {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-24%) rotate(-5deg);
+  }
+}
+
+.blk:not(.is-on) .blk__label span {
+  opacity: 0;
+}
+
+.type {
+  position: relative;
+}
+
+.type__rest {
+  color: transparent;
+}
+
+.caret {
+  display: inline-block;
+  width: 0;
+  position: relative;
+}
+
+.caret::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -0.15em;
+  width: 0.6em;
+  height: 1.1em;
+  background: var(--accent);
+}
+
+.entry__name {
+  position: relative;
+  margin-bottom: 5px;
+}
+
+.entry__arrow {
+  display: inline-block;
+  color: var(--accent);
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.entry__name:hover .entry__arrow {
+  transform: translate(4px, -5px) rotate(8deg);
+}
+
+.scribble {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: -5px;
+  width: calc(100% + 4px);
+  height: 7px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.scribble path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.scribble {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.45s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+li:hover > .entry__name .scribble,
+.entry__name:focus-visible .scribble {
+  clip-path: inset(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop.is-on .drop__word,
+  .blk.is-on .blk__label span,
+  .blk:hover .blk__label span {
+    animation: none;
+  }
+  .drop:not(.is-on) .drop__word,
+  .blk:not(.is-on) .blk__label span {
+    opacity: 1;
   }
 }

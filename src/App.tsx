@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { email, links, type ExperienceItem, type ToolGroup, type WorkGroup } from './data'
 import { useContent } from './useContent'
 import { Journey } from './Journey'
+import { Block, DropTitle, Scribble, Type } from './Playful'
 
 function useKathmanduTime() {
   const format = () =>
@@ -125,31 +126,29 @@ function Hero() {
   )
 }
 
-function Block({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="blk reveal">
-      <h3 className="blk__label">{label}</h3>
-      <div className="blk__body">{children}</div>
-    </div>
-  )
-}
-
 function Projects({ group }: { group: WorkGroup }) {
   return (
     <ul className="entries">
-      {group.items.map((item) => (
-        <li key={item.title}>
-          {item.link ? (
-            <a className="entry__name" href={item.link} target="_blank" rel="noreferrer">
-              {item.title} <span aria-hidden="true">↗</span>
-            </a>
-          ) : (
-            <span className="entry__name">{item.title}</span>
-          )}
-          <span className="entry__desc">{item.desc}</span>
-          <span className="dim">{item.stack}</span>
-        </li>
-      ))}
+      {group.items.map((item, i) => {
+        const d = i * 0.5
+        return (
+          <li key={item.title}>
+            {item.link ? (
+              <a className="entry__name" href={item.link} target="_blank" rel="noreferrer">
+                <Type text={item.title} delay={d} /> <span className="entry__arrow" aria-hidden="true">↗</span>
+                <Scribble />
+              </a>
+            ) : (
+              <span className="entry__name">
+                <Type text={item.title} delay={d} />
+                <Scribble />
+              </span>
+            )}
+            <Type className="entry__desc" text={item.desc} delay={d + 0.15} />
+            <Type className="dim" text={item.stack} delay={d + 0.3} />
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -177,14 +176,14 @@ function Work({ workGroups, experience, tools }: { workGroups: WorkGroup[]; expe
   return (
     <section id="work" className="wrap section">
       {/* Texture via an image mask, not an SVG filter: some mobile GPUs drop SVG-filtered text */}
-      <div>
-        <h2 className="ink work__title">
-          things <span className="bounce" style={{ transform: 'translateY(-18%) rotate(-3deg)' }}>i've</span> worked{' '}
-          <span className="bounce" style={{ transform: 'translateY(12%) rotate(2deg)', fontWeight: 700 }}>
-            on
-          </span>
-        </h2>
-      </div>
+      <DropTitle
+        words={[
+          { text: 'things', tilt: 'none' },
+          { text: "i've", tilt: 'translateY(-18%) rotate(-3deg)' },
+          { text: 'worked', tilt: 'none' },
+          { text: 'on', tilt: 'translateY(12%) rotate(2deg)', bold: true },
+        ]}
+      />
 
       <div className="sheet">
         <div className="sheet__col">
@@ -198,9 +197,9 @@ function Work({ workGroups, experience, tools }: { workGroups: WorkGroup[]; expe
               <ul className="entries">
                 {edu.map((e) => (
                   <li key={e.role}>
-                    <span className="dim">{e.when}</span>
-                    <span>{e.role}</span>
-                    <span className="dim">{e.org}</span>
+                    <Type className="dim" text={e.when} />
+                    <Type text={e.role} delay={0.15} />
+                    <Type className="dim" text={e.org} delay={0.3} />
                   </li>
                 ))}
               </ul>
@@ -218,11 +217,11 @@ function Work({ workGroups, experience, tools }: { workGroups: WorkGroup[]; expe
             {tools.length > 0 && (
               <Block label="tools">
                 <ul className="toolset">
-                  {tools.map((t) => (
+                  {tools.map((t, i) => (
                     <li key={t.label}>
-                      <span className="dim">{t.label}</span>
-                      {t.items.split(' · ').map((x) => (
-                        <span key={x}>{x}</span>
+                      <Type className="dim" text={t.label} delay={i * 0.2} />
+                      {t.items.split(' · ').map((x, j) => (
+                        <Type key={x} text={x} delay={i * 0.2 + (j + 1) * 0.12} />
                       ))}
                     </li>
                   ))}
