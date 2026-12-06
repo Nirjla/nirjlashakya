@@ -711,10 +711,25 @@ a.entry__name:hover {
 .trail__line path {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 1.6px;
+  stroke-width: 1.5;
   stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  transition: stroke-dashoffset 2.8s cubic-bezier(0.55, 0.05, 0.25, 1);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+/* the pen: a small ink tip at the end of the line while it is being drawn */
+.trail__tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
 }
 
 .trail__stops {
@@ -727,12 +742,29 @@ a.entry__name:hover {
   position: absolute;
   width: 0;
   height: 0;
-  opacity: 0;
-  transition: opacity 0.6s ease;
 }
 
-.is-drawn .stop {
+/* a stop appears the moment the line reaches it, and hides again if you scroll back */
+.stop__dot {
+  transform: scale(0);
+  transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.stop__text {
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity 0.45s ease,
+    translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.stop.is-reached .stop__dot {
+  transform: scale(1);
+}
+
+.stop.is-reached .stop__text {
   opacity: 1;
+  translate: 0 0;
 }
 
 .stop__dot {
@@ -815,10 +847,8 @@ a.entry__name:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .trail__line path {
-    transition: none;
-  }
-  .stop {
+  .stop__dot,
+  .stop__text {
     transition: none;
   }
 }
