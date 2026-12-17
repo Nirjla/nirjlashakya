@@ -6,7 +6,8 @@ Personal portfolio of Nirjala Shakya (Zala), software / AI agentic engineer in K
 
 | Version | What | Where |
 | --- | --- | --- |
-| v3 (current) | Minimal editorial site: photocopied serif name, looping journey line, index sheet of projects | `portfolio-v.3` → `main` |
+| v4 (current) | Frosted glass: huge blurred wordmark, tiny caps, one band per role on the journey | `main` |
+| v3 | Minimal editorial site: photocopied serif name, looping journey line, index sheet of projects | `portfolio-v.3` |
 | v2 | Interactive terminal portfolio | `portfolio-v.2`, tag `v2.0.0` |
 | v1 | Earlier versions | `portfolio-v.1`, `portfolio-v.0` |
 
@@ -22,7 +23,7 @@ Content is read from Supabase at runtime, so you can edit it without redeploying
 
 - `work_groups`: the project blocks, such as on my own and community (`id`, `label`, `note`, `sort_order`). A group with no published items is not shown.
 - `work_items`: the projects (`group_id`, `title`, `description`, `stack`, `link`, `sort_order`, `published`). A description can hold a link written as `[text](https://…)`.
-- `experience`: the stops on the journey line, oldest first. The line is shaped for three stops; check where the text lands when you add a fourth.
+- `experience`: one band per role on the journey, oldest first. `join_date` gives the big year and the tenure; leave `end_date` empty for the current role, which shows as NOW in red.
 - `education`: the education block
 - `tool_groups`: the tools row (`label`, `items` separated by ` · `)
 

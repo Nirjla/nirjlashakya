@@ -17,6 +17,9 @@ export type ExperienceItem = {
   org: string
   when: string
   kind?: 'job' | 'edu'
+  /** ISO dates, used for the year and tenure on the journey */
+  start?: string
+  end?: string | null
 }
 
 export type ToolGroup = {
@@ -71,9 +74,9 @@ export const workGroups: WorkGroup[] = [
 ]
 
 export const experience: ExperienceItem[] = [
-  { role: 'associate software engineer', org: 'amnil technologies', when: 'dec 2024 – now' },
-  { role: 'node.js trainee', org: 'amnil technologies', when: 'sep – nov 2024' },
-  { role: 'frontend developer trainee', org: 'infinity infosys', when: 'oct 2023 – mar 2024' },
+  { role: 'associate software engineer', org: 'amnil technologies', when: 'dec 2024 – now', start: '2024-12-01', end: null },
+  { role: 'node.js trainee', org: 'amnil technologies', when: 'sep – nov 2024', start: '2024-09-01', end: '2024-11-30' },
+  { role: 'frontend developer trainee', org: 'infinity infosys', when: 'oct 2023 – mar 2024', start: '2023-10-01', end: '2024-03-31' },
   { role: 'bachelor in computer applications', org: 'prime college, tribhuvan university', when: '2022 – 2026', kind: 'edu' },
 ]
 

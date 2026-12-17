@@ -58,6 +58,8 @@ async function load(): Promise<Content | null> {
         role: lower(e.position),
         org: lower(e.company_name),
         when: range(e.join_date, e.end_date),
+        start: e.join_date ?? undefined,
+        end: e.end_date,
       })),
       ...(edu.data ?? []).map((e) => ({
         role: lower(e.degree).replace(/^bachelors in/, 'bachelor in'),
