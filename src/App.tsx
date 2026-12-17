@@ -175,12 +175,15 @@ function JourneySection({ experience }: { experience: ExperienceItem[] }) {
   if (!jobs.length) return null
   return (
     <section id="journey" className="wrap section journey-band" aria-labelledby="journey-title">
-      <h2 id="journey-title" className="ink work__title">
-        how i got{' '}
-        <span className="bounce" style={{ transform: 'translateY(10%) rotate(-3deg)', fontWeight: 700 }}>
-          here
-        </span>
-      </h2>
+      <DropTitle
+        id="journey-title"
+        words={[
+          { text: 'how', tilt: 'none' },
+          { text: 'i', tilt: 'none' },
+          { text: 'got', tilt: 'none' },
+          { text: 'here', tilt: 'translateY(10%) rotate(-3deg)', bold: true },
+        ]}
+      />
       <Journey steps={jobs} />
     </section>
   )

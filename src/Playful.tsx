@@ -47,10 +47,10 @@ export function Scribble() {
 }
 
 /** Section heading whose words drop in one by one and land at their tilt. */
-export function DropTitle({ words }: { words: { text: string; tilt: string; bold?: boolean }[] }) {
+export function DropTitle({ id, words }: { id?: string; words: { text: string; tilt: string; bold?: boolean }[] }) {
   const [ref, on] = useInView<HTMLHeadingElement>('0px 0px -10% 0px')
   return (
-    <h2 ref={ref} className={on ? 'ink work__title drop is-on' : 'ink work__title drop'}>
+    <h2 ref={ref} id={id} className={on ? 'ink work__title drop is-on' : 'ink work__title drop'}>
       {words.map((w, i) => (
         <Fragment key={w.text}>
           <span className="bounce" style={{ transform: w.tilt }}>
