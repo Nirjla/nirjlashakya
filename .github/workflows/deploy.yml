@@ -41,6 +41,10 @@ jobs:
       - name: Build the project
         run: pnpm run build
 
+      # gh-pages only holds the built site, so tell Vercel not to deploy it
+      - name: Stop Vercel from building the gh-pages branch
+        run: echo '{"git":{"deploymentEnabled":false}}' > dist/vercel.json
+
       - name: Deploy to GitHub Pages
         uses: JamesIves/github-pages-deploy-action@v4
         with:
